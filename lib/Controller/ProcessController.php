@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\TalkBot\Controller;
 
 use OCA\TalkBot\Service\AsyncService;
+use OCA\TalkBot\Service\OnceGuard;
 use OCA\TalkBot\Service\ReplyService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -34,6 +35,7 @@ class ProcessController extends Controller {
 		private AsyncService $async,
 		private ReplyService $replyService,
 		private ITimeFactory $timeFactory,
+		private OnceGuard $once,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -64,13 +66,11 @@ class ProcessController extends Controller {
 		}
 
 		// Each signed request is answered once: a copy sent again inside the time window is
-		// refused (review T10). Without a shared cache that can do this, the window alone applies.
+		// refused (review T10): the shared cache keeps the nonce, or the database where there
+		// is no shared cache (Nextcloud then hands out one that forgets everything).
 		$nonce = (string)($payload['nonce'] ?? '');
-		$cache = \OCP\Server::get(\OCP\ICacheFactory::class)->createDistributed('ktec_talkbot');
-		if ($cache instanceof \OCP\IMemcache) {
-			if ($nonce === '' || !$cache->add('nonce_' . hash('sha256', $nonce), 1, 2 * AsyncService::MAX_AGE)) {
-				return new JSONResponse(['status' => 'replayed'], Http::STATUS_CONFLICT);
-			}
+		if ($nonce === '' || !$this->once->claim('nonce_' . hash('sha256', $nonce), 2 * AsyncService::MAX_AGE)) {
+			return new JSONResponse(['status' => 'replayed'], Http::STATUS_CONFLICT);
 		}
 
 		// The caller stops waiting after a couple of seconds; keep going anyway.

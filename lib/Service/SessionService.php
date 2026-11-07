@@ -11,7 +11,9 @@ namespace OCA\TalkBot\Service;
 
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\ICacheFactory;
 use OCP\IDBConnection;
+use OCP\IMemcache;
 
 /**
  * Conversation memory: one history per (conversation, user).
@@ -27,6 +29,7 @@ class SessionService {
 		private IDBConnection $db,
 		private ITimeFactory $timeFactory,
 		private ConfigService $config,
+		private ICacheFactory $cacheFactory,
 	) {
 	}
 
@@ -77,26 +80,67 @@ class SessionService {
 		});
 	}
 
-	/** Run $fn while holding this conversation's history lock (waits up to 10 seconds). */
-	private function locked(string $token, string $userId, callable $fn): void {
-		$cache = \OCP\Server::get(\OCP\ICacheFactory::class)->createDistributed('ktec_talkbot');
-		if (!$cache instanceof \OCP\IMemcache) {
-			$fn();
-			return;
+	/**
+	 * Run $fn while holding this conversation's history lock (waits up to 10 seconds)
+	 * and return what it returns. The lock holds a value of its own, and only the
+	 * holder removes it: one that gave up waiting used to remove the lock of the
+	 * request still writing, letting a third one in beside it.
+	 */
+	private function locked(string $token, string $userId, callable $fn): mixed {
+		$cache = $this->cacheFactory->isAvailable() ? $this->cacheFactory->createDistributed('ktec_talkbot') : null;
+		if (!$cache instanceof IMemcache) {
+			return $fn();
 		}
 		$key = 'histlock_' . hash('sha256', $token . "\0" . $userId);
+		$mine = bin2hex(random_bytes(8));
 		$until = microtime(true) + 10;
-		while (!$cache->add($key, 1, 30)) {
+		$held = true;
+		while (!$cache->add($key, $mine, 30)) {
 			if (microtime(true) > $until) {
-				break; // a crashed holder: its lock expires in 30 s, better to write than to lose it
+				$held = false; // a crashed holder: its lock expires in 30 s, better to write than to lose it
+				break;
 			}
 			usleep(50000);
 		}
 		try {
-			$fn();
+			return $fn();
 		} finally {
-			$cache->remove($key);
+			if ($held) {
+				$cache->cad($key, $mine);
+			}
 		}
+	}
+
+	/** @return list<array{0: string, 1: string}> [token, user id] of every conversation $userId has here */
+	public function conversationsOfUser(string $userId): array {
+		$q = $this->db->getQueryBuilder();
+		$q->select('token', 'user_id')->from(self::TABLE)->where($q->expr()->eq('user_id', $q->createNamedParameter($userId)));
+		return $this->pairs($q);
+	}
+
+	/** @return list<array{0: string, 1: string}> [token, user id] of every conversation held in room $token */
+	public function conversationsInRoom(string $token): array {
+		$q = $this->db->getQueryBuilder();
+		$q->select('token', 'user_id')->from(self::TABLE)->where($q->expr()->eq('token', $q->createNamedParameter($token)));
+		return $this->pairs($q);
+	}
+
+	/** @return list<array{0: string, 1: string}> [token, user id] of conversations nobody wrote in since $before */
+	public function conversationsOlderThan(int $before): array {
+		$q = $this->db->getQueryBuilder();
+		$q->select('token', 'user_id')->from(self::TABLE)->where($q->expr()->lt('updated_at', $q->createNamedParameter($before, IQueryBuilder::PARAM_INT)));
+		return $this->pairs($q);
+	}
+
+	/** @return list<array{0: string, 1: string}> */
+	private function pairs(IQueryBuilder $q): array {
+		$result = $q->executeQuery();
+		$pairs = [];
+		while ($row = $result->fetch()) {
+			$pairs[] = [(string)$row['token'], (string)$row['user_id']];
+		}
+		$result->closeCursor();
+		return $pairs;
 	}
 
 	/** Forget everything remembered for a user (their account was deleted). */
@@ -122,17 +166,21 @@ class SessionService {
 	 * from it, or null if there is nothing to drop. Used by retry and undo.
 	 */
 	public function dropLastExchange(string $token, string $userId): ?string {
-		$history = $this->getHistory($token, $userId);
-		// Find the last assistant turn and the user turn right before it.
-		for ($i = count($history) - 1; $i >= 1; $i--) {
-			if ($history[$i]['role'] === 'assistant' && $history[$i - 1]['role'] === 'user') {
-				$question = $history[$i - 1]['text'];
-				array_splice($history, $i - 1, 2);
-				$this->store($token, $userId, array_values($history));
-				return $question;
+		// Under the same lock as appendTurn: an answer saved meanwhile would otherwise be
+		// overwritten by the history read before it, or bring back the dropped exchange.
+		return $this->locked($token, $userId, function () use ($token, $userId): ?string {
+			$history = $this->getHistory($token, $userId);
+			// Find the last assistant turn and the user turn right before it.
+			for ($i = count($history) - 1; $i >= 1; $i--) {
+				if ($history[$i]['role'] === 'assistant' && $history[$i - 1]['role'] === 'user') {
+					$question = $history[$i - 1]['text'];
+					array_splice($history, $i - 1, 2);
+					$this->store($token, $userId, array_values($history));
+					return $question;
+				}
 			}
-		}
-		return null;
+			return null;
+		});
 	}
 
 	public function reset(string $token, string $userId): void {

@@ -47,7 +47,7 @@
         "🎲 You rolled %1$s (d%2$s).": "🎲 Hai ottenuto %1$s (d%2$s).",
         "🎲 You rolled %1$s = %2$s (%3$s×d%4$s).": "🎲 Hai ottenuto %1$s = %2$s (%3$s×d%4$s).",
         "I did not understand that. Try ?roll, ?roll 20 or ?roll 2d6.": "Non ho capito. Prova ?roll, ?roll 20 o ?roll 2d6.",
-        "This conversation replies in \"%s\". Use ?lang off to follow each user instead.": "Questa conversazione risponde in «%s». Usa ?lang off per seguire invece ogni utente.",
+        "This conversation replies in \"%s\". Use ?lang off to follow each user instead.": "Questa conversazione risponde in «%s». Usa ?lang off per seguire invece la lingua di ciascun utente.",
         "This conversation follows the server default (\"%s\"). Set another with ?lang <code>.": "Questa conversazione segue l'impostazione predefinita del server («%s»). Impostane un'altra con ?lang <codice>.",
         "This conversation replies in each user's own language. Set a fixed one with ?lang <code>, e.g. ?lang en.": "Questa conversazione risponde nella lingua di ciascun utente. Impostane una fissa con ?lang <codice>, ad es. ?lang en.",
         "Reply language cleared — I will follow each user's language.": "Lingua delle risposte cancellata: seguirò la lingua di ciascun utente.",

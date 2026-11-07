@@ -47,12 +47,12 @@
         "🎲 You rolled %1$s (d%2$s).": "🎲 Выпало %1$s (d%2$s).",
         "🎲 You rolled %1$s = %2$s (%3$s×d%4$s).": "🎲 Выпало %1$s = %2$s (%3$s×d%4$s).",
         "I did not understand that. Try ?roll, ?roll 20 or ?roll 2d6.": "Не понял. Попробуйте ?roll, ?roll 20 или ?roll 2d6.",
-        "This conversation replies in \"%s\". Use ?lang off to follow each user instead.": "В этом разговоре ответы на «%s». Используйте ?lang off, чтобы следовать языку каждого пользователя.",
+        "This conversation replies in \"%s\". Use ?lang off to follow each user instead.": "В этом разговоре бот отвечает на языке «%s». Используйте ?lang off, чтобы следовать языку каждого пользователя.",
         "This conversation follows the server default (\"%s\"). Set another with ?lang <code>.": "Этот разговор следует настройке сервера по умолчанию («%s»). Задайте другой язык командой ?lang <код>.",
-        "This conversation replies in each user's own language. Set a fixed one with ?lang <code>, e.g. ?lang en.": "Этот разговор отвечает на языке каждого пользователя. Задайте постоянный язык командой ?lang <код>, например ?lang en.",
+        "This conversation replies in each user's own language. Set a fixed one with ?lang <code>, e.g. ?lang en.": "В этом разговоре бот отвечает на языке каждого пользователя. Задайте постоянный язык командой ?lang <код>, например ?lang en.",
         "Reply language cleared — I will follow each user's language.": "Язык ответов сброшен — буду следовать языку каждого пользователя.",
         "That does not look like a language code. Try ?lang en, ?lang ja or ?lang off.": "Это не похоже на код языка. Попробуйте ?lang en, ?lang ja или ?lang off.",
-        "This conversation will now reply in \"%s\".": "Теперь этот разговор будет отвечать на «%s».",
+        "This conversation will now reply in \"%s\".": "Теперь в этом разговоре бот будет отвечать на языке «%s».",
         "Only a moderator of this conversation can change its reply language.": "Изменить язык ответов может только модератор этого разговора.",
         "It is certain.": "Бесспорно.",
         "Without a doubt.": "Никаких сомнений.",
@@ -89,9 +89,9 @@
         "hear a short joke": "услышать короткую шутку",
         "Anything else you write is answered by the model.": "На всё остальное, что вы пишете, отвечает модель.",
         "_Remembered exchanges: %n_::_Remembered exchanges: %n_": [
-            "Запомнено обменов: %n",
-            "Запомнено обменов: %n",
-            "Запомнено обменов: %n"
+            "Запомнено обменов репликами: %n",
+            "Запомнено обменов репликами: %n",
+            "Запомнено обменов репликами: %n"
         ]
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

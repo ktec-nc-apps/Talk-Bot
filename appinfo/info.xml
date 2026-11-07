@@ -59,7 +59,7 @@ Requires the Nextcloud Talk app and the AI-Hub app.
 	<description lang="ja"><![CDATA[
 **Talk-Bot** は、Nextcloud Talk のどの会話でも AI とチャットできるようにするアプリです。
 
-アプリを有効にして、会話でボットをオンにするだけで、Talk 側の設定は完了です。外部のデーモンも、Webhook のエンドポイントも、Docker イメージも、別のマシンも必要ありません。ボットは Talk のアプリ内ボットとして、数百KBの PHP だけで、Nextcloud の中で完結して動作します。
+アプリを有効にして、会話でボットをオンにするだけで、Talk 側の設定は完了です。外部のデーモンも、Webhook のエンドポイントも、Docker イメージも、別のマシンも必要ありません。ボットは Talk のアプリ内ボットとして、数百 KB の PHP だけで、Nextcloud の中で完結して動作します。
 
 ### AI-Hub が必要です
 
@@ -87,12 +87,13 @@ App Store からほかのアプリと同じようにインストールする、�
 Nextcloud Talk アプリと AI-Hub アプリが必要です。
 	]]></description>
 
-	<version>2.2.2</version>
+	<version>2.2.3</version>
 	<licence>agpl</licence>
 	<author>KTEC</author>
 	<namespace>TalkBot</namespace>
 	<category>integration</category>
 	<category>tools</category>
+	<category>ai</category>
 
 	<website>https://github.com/ktec-nc-apps/Talk-Bot</website>
 	<bugs>https://github.com/ktec-nc-apps/Talk-Bot/issues</bugs>

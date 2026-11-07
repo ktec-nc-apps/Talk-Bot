@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace OCA\TalkBot\Service;
 
+use OCP\ICacheFactory;
+use OCP\IMemcache;
 use OCP\IUserManager;
 use OCP\L10N\IFactory;
 use Psr\Log\LoggerInterface;
@@ -37,25 +39,17 @@ class ReplyService {
 		private IFactory $l10nFactory,
 		private IUserManager $userManager,
 		private LoggerInterface $logger,
+		private ICacheFactory $cacheFactory,
+		private OnceGuard $once,
 	) {
 	}
 
 	public function process(string $token, string $userId, int $messageId, string $text): void {
 		// One answer per message: the HTTP hand-off and the background job can both reach
-		// here for the same message (review T4).
-		if ($messageId > 0) {
-			$cache = \OCP\Server::get(\OCP\ICacheFactory::class)->createDistributed('ktec_talkbot');
-			$key = 'answered_' . $token . '_' . $messageId;
-			// add() is atomic where get()+set() was not: two arrivals at once could both pass.
-			if ($cache instanceof \OCP\IMemcache) {
-				if (!$cache->add($key, 1, 3600)) {
-					return;
-				}
-			} elseif ($cache->get($key) !== null) {
-				return;
-			} else {
-				$cache->set($key, 1, 3600);
-			}
+		// here for the same message (review T4). The claim is atomic: the shared cache's
+		// add(), or a row under a unique index where there is no shared cache.
+		if ($messageId > 0 && !$this->once->claim('answered_' . $token . '_' . $messageId, 3600)) {
+			return;
 		}
 		if (!$this->isAllowed($userId)) {
 			$this->logger->debug('Talk-Bot: ignoring message from user outside the allow list', ['user' => $userId]);
@@ -83,11 +77,11 @@ class ReplyService {
 		// AI-Hub is required: it holds the AI service, key and model for every app of
 		// the Base series. When it is absent or not set up, the bot says so plainly --
 		// it never answers from an engine of its own, because it no longer has one.
-		if (!$this->hub->present()) {
+		if (!$this->hub->present($userId)) {
 			$this->botApi->sendMessage($token, $this->hubMissingMessage($l), $messageId);
 			return;
 		}
-		if (!$this->hub->ready()) {
+		if (!$this->hub->ready($userId)) {
 			$this->botApi->sendMessage($token, $this->hubNotReadyMessage($l), $messageId);
 			return;
 		}
@@ -106,12 +100,16 @@ class ReplyService {
 			// The scenario's context carries the same rule as a backstop.
 			$message = $this->withLanguageDirective($text, $lang);
 
+			// A turn that is not to be remembered (?summary, ?joke) is asked without a
+			// conversation token, so AI-Hub keeps nothing of it either; it then answers
+			// from the history handed over, which is Talk-Bot's own.
+			$conversation = $this->hub->conversationId($token, $userId);
 			$hubReply = $this->hub->answer(
 				$userId,
 				$history,
 				$message,
 				self::languageRule($lang),
-				$this->hub->conversationId($token, $userId),
+				$persist ? $conversation : '',
 			);
 
 			if (($hubReply['state'] ?? '') === 'done') {
@@ -122,8 +120,14 @@ class ReplyService {
 					return;
 				}
 				$answer = $this->truncate($clean, $this->config->getMaxResponseLength());
-				if ($this->botApi->sendMessage($token, $answer, $messageId) && $persist) {
-					$this->sessions->appendTurn($token, $userId, $text, $clean);
+				if ($this->botApi->sendMessage($token, $answer, $messageId)) {
+					if ($persist) {
+						$this->sessions->appendTurn($token, $userId, $text, $clean);
+					}
+				} elseif ($persist) {
+					// Nobody saw this answer, but AI-Hub already remembered the turn: drop its
+					// memory, so the next turn is seeded again from Talk-Bot's history.
+					$this->hub->forget($userId, $conversation);
 				}
 				return;
 			}
@@ -160,18 +164,22 @@ class ReplyService {
 	 * @return list<string>|null
 	 */
 	public function takeSlot(string $userId): ?array {
-		$cache = \OCP\Server::get(\OCP\ICacheFactory::class)->createDistributed('ktec_talkbot');
-		if (!$cache instanceof \OCP\IMemcache) {
+		if (!$this->cacheFactory->isAvailable()) {
 			return [];
 		}
+		$cache = $this->cacheFactory->createDistributed('ktec_talkbot');
+		if (!$cache instanceof IMemcache) {
+			return [];
+		}
+		// Each counter is created with its lifetime by add() (atomic; a no-op when it exists)
+		// and only ever moved by inc()/dec(). Setting it to 1 after the first inc() let a
+		// second arrival's count be overwritten, and the later releases took it below zero.
 		$perMinute = $this->config->getRatePerMinute();
 		if ($perMinute > 0) {
 			$key = 'rate_' . $userId . '_' . intdiv(time(), 60);
+			$cache->add($key, 0, 120);
 			$n = $cache->inc($key);
-			if ($n === 1) {
-				$cache->set($key, 1, 120);
-			}
-			if ($n !== false && $n > $perMinute) {
+			if (is_int($n) && $n > $perMinute) {
 				return null;
 			}
 		}
@@ -182,12 +190,10 @@ class ReplyService {
 			if ($max === 0) {
 				continue;
 			}
+			$cache->add($key, 0, $ttl);
 			$n = $cache->inc($key);
-			if ($n === false) {
+			if (!is_int($n)) {
 				continue;
-			}
-			if ($n === 1) {
-				$cache->set($key, 1, $ttl);
 			}
 			$taken[] = $key;
 			if ($n > $max) {
@@ -203,9 +209,14 @@ class ReplyService {
 		if ($keys === []) {
 			return;
 		}
-		$cache = \OCP\Server::get(\OCP\ICacheFactory::class)->createDistributed('ktec_talkbot');
+		$cache = $this->cacheFactory->createDistributed('ktec_talkbot');
+		if (!$cache instanceof IMemcache) {
+			return;
+		}
 		foreach ($keys as $key) {
-			if ($cache instanceof \OCP\IMemcache && $cache->dec($key) === false) {
+			$n = $cache->dec($key);
+			if ($n === false || (is_int($n) && $n < 0)) {
+				// gone (expired while the answer ran) or below zero: start the count afresh
 				$cache->remove($key);
 			}
 		}

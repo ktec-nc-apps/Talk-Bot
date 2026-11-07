@@ -34,7 +34,7 @@
         "AI-Hub is required and is not installed, so there is no model yet. An administrator needs to install and set it up.": "Потрібен AI-Hub, але його не встановлено, тому моделі поки немає. Адміністратору потрібно встановити й налаштувати його.",
         "AI-Hub is installed but not set up yet. An administrator chooses the AI service, key and model in Administration settings → AI-Hub.": "AI-Hub установлено, але ще не налаштовано. Адміністратор вибирає сервіс ШІ, ключ і модель у «Налаштуваннях адміністратора → AI-Hub».",
         "I answer through AI-Hub, model %s. The AI service and model are set in AI-Hub.": "Я відповідаю через AI-Hub, модель %s. Сервіс ШІ і модель задаються в AI-Hub.",
-        "Talk-Bot now answers through AI-Hub. The AI service, model and any command line tool are managed in AI-Hub — open Administration settings → AI-Hub to change or update them.": "Тепер Talk-Bot відповідає через AI-Hub. Сервіс ШІ, модель та інструмент командного рядка, якщо він використовується, керуються в AI-Hub — відкрийте «Налаштування адміністратора → AI-Hub», щоб змінити або оновити їх.",
+        "Talk-Bot now answers through AI-Hub. The AI service, model and any command line tool are managed in AI-Hub — open Administration settings → AI-Hub to change or update them.": "Тепер Talk-Bot відповідає через AI-Hub. Сервісом ШІ, моделлю та інструментом командного рядка, якщо він використовується, керують в AI-Hub — відкрийте «Налаштування адміністратора → AI-Hub», щоб змінити або оновити їх.",
         "You are %s. Everyone here talks to the same AI-Hub assistant.": "Ви — %s. Усі тут спілкуються з тим самим асистентом AI-Hub.",
         "Talk-Bot version %s": "Talk-Bot версії %s",
         "pong — I am here and listening.": "pong — я тут і слухаю.",
@@ -49,10 +49,10 @@
         "I did not understand that. Try ?roll, ?roll 20 or ?roll 2d6.": "Не зрозумів. Спробуйте ?roll, ?roll 20 або ?roll 2d6.",
         "This conversation replies in \"%s\". Use ?lang off to follow each user instead.": "У цій розмові відповіді мовою «%s». Використайте ?lang off, щоб відповідати мовою кожного користувача.",
         "This conversation follows the server default (\"%s\"). Set another with ?lang <code>.": "Ця розмова дотримується типового налаштування сервера («%s»). Задайте іншу мову командою ?lang <код>.",
-        "This conversation replies in each user's own language. Set a fixed one with ?lang <code>, e.g. ?lang en.": "Ця розмова відповідає мовою кожного користувача. Задайте постійну мову командою ?lang <код>, наприклад ?lang en.",
+        "This conversation replies in each user's own language. Set a fixed one with ?lang <code>, e.g. ?lang en.": "У цій розмові бот відповідає мовою кожного користувача. Задайте постійну мову командою ?lang <код>, наприклад ?lang en.",
         "Reply language cleared — I will follow each user's language.": "Мову відповідей скинуто — відповідатиму мовою кожного користувача.",
         "That does not look like a language code. Try ?lang en, ?lang ja or ?lang off.": "Це не схоже на код мови. Спробуйте ?lang en, ?lang ja або ?lang off.",
-        "This conversation will now reply in \"%s\".": "Тепер ця розмова відповідатиме мовою «%s».",
+        "This conversation will now reply in \"%s\".": "Тепер у цій розмові бот відповідатиме мовою «%s».",
         "Only a moderator of this conversation can change its reply language.": "Змінити мову відповідей може лише модератор цієї розмови.",
         "It is certain.": "Безперечно.",
         "Without a doubt.": "Жодних сумнівів.",
@@ -89,10 +89,10 @@
         "hear a short joke": "почути короткий жарт",
         "Anything else you write is answered by the model.": "На все інше, що ви пишете, відповідає модель.",
         "_Remembered exchanges: %n_::_Remembered exchanges: %n_": [
-            "Запам’ятано обмінів: %n",
-            "Запам’ятано обмінів: %n",
-            "Запам’ятано обмінів: %n",
-            "Запам’ятано обмінів: %n"
+            "Запам’ятано обмінів репліками: %n",
+            "Запам’ятано обмінів репліками: %n",
+            "Запам’ятано обмінів репліками: %n",
+            "Запам’ятано обмінів репліками: %n"
         ]
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);"

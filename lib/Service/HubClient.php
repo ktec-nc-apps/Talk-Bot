@@ -11,6 +11,7 @@ namespace OCA\TalkBot\Service;
 
 use OCA\TalkBot\AppInfo\Application;
 use OCP\App\IAppManager;
+use OCP\IUserManager;
 
 /**
  * Talk-Bot as a client of AI-Hub (ai_hub), the shared AI gateway.
@@ -37,22 +38,55 @@ class HubClient {
 	public function __construct(
 		private ConfigService $config,
 		private IAppManager $apps,
+		private IUserManager $users,
 	) {
 	}
 
-	/** AI-Hub is installed and switched on. */
-	public function present(): bool {
-		return class_exists(self::HUB_SERVICE) && $this->apps->isEnabledForUser(self::HUB);
+	/**
+	 * AI-Hub is installed and switched on -- for $userId when one is named.
+	 *
+	 * The answer is worked out in a request of its own with nobody logged in, and
+	 * Nextcloud's check without a user says "off" for an app limited to groups, so
+	 * the person who wrote to the bot is named here; with no one named, the logged-in
+	 * user (if any) decides, as before.
+	 */
+	public function present(string $userId = ''): bool {
+		if (!class_exists(self::HUB_SERVICE)) {
+			return false;
+		}
+		if ($userId === '') {
+			return $this->apps->isEnabledForUser(self::HUB);
+		}
+		$user = $this->users->get($userId);
+		return $user !== null && $this->apps->isEnabledForUser(self::HUB, $user);
 	}
 
 	/** @return object|null AI-Hub's HubService, or null when it is not present. */
-	private function hub(): ?object {
-		return $this->present() ? \OCP\Server::get(ltrim(self::HUB_SERVICE, '\\')) : null;
+	private function hub(string $userId = ''): ?object {
+		return $this->present($userId) ? \OCP\Server::get(ltrim(self::HUB_SERVICE, '\\')) : null;
 	}
 
-	/** AI-Hub is present and can answer a question right now. */
-	public function ready(): bool {
-		$hub = $this->hub();
+	/**
+	 * AI-Hub's HubService whenever it is switched on for anybody: for dropping memory,
+	 * which must also work for a user who has just been deleted.
+	 */
+	private function hubForCleanup(): ?object {
+		if (!class_exists(self::HUB_SERVICE)) {
+			return null;
+		}
+		// isEnabledForAnyone() came with Nextcloud 32; 31 answers the same through isInstalled().
+		$on = method_exists($this->apps, 'isEnabledForAnyone')
+			? $this->apps->isEnabledForAnyone(self::HUB)
+			: $this->apps->isInstalled(self::HUB);
+		if (!$on) {
+			return null;
+		}
+		return \OCP\Server::get(ltrim(self::HUB_SERVICE, '\\'));
+	}
+
+	/** AI-Hub is present (for $userId) and can answer a question right now. */
+	public function ready(string $userId = ''): bool {
+		$hub = $this->hub($userId);
 		return $hub !== null && !empty($hub->status(Application::APP_ID)['ready']);
 	}
 
@@ -61,8 +95,8 @@ class HubClient {
 	 *
 	 * @return array{ready: bool, reason: string, provider: string, mode: string, model: string, search: bool}|null
 	 */
-	public function status(): ?array {
-		$hub = $this->hub();
+	public function status(string $userId = ''): ?array {
+		$hub = $this->hub($userId);
 		return $hub === null ? null : $hub->status(Application::APP_ID);
 	}
 
@@ -76,8 +110,8 @@ class HubClient {
 	 * it can be a per-conversation or per-user choice -- and handed over as the
 	 * question's context, so the scenario itself leaves the language to Talk-Bot.
 	 */
-	public function registerScenario(): void {
-		$hub = $this->hub();
+	public function registerScenario(string $userId = ''): void {
+		$hub = $this->hub($userId);
 		if ($hub === null || $hub->hasScenario(Application::APP_ID, self::SCENARIO)) {
 			return;
 		}
@@ -104,23 +138,27 @@ class HubClient {
 	 * the same on either path.
 	 *
 	 * @param list<array{role: string, text: string}> $history Oldest first, excluding $message.
+	 * @param string $conversation '' to have AI-Hub remember nothing of this turn (the history is then all it knows).
 	 * @return array{state: string, text?: string, answer?: mixed, tools?: list<string>, error?: string}
 	 *         state 'error' with error 'absent' when AI-Hub went away between the check and the call.
 	 */
 	public function answer(string $userId, array $history, string $message, string $context, string $conversation): array {
-		$hub = $this->hub();
+		$hub = $this->hub($userId);
 		if ($hub === null) {
 			return ['state' => 'error', 'error' => 'absent'];
 		}
 		// Boot-time registration can be missed by the worker request; make sure it is there.
-		$this->registerScenario();
+		$this->registerScenario($userId);
 		$messages = $history;
 		$messages[] = ['role' => 'user', 'text' => $message];
-		return $hub->askNow($userId, Application::APP_ID, self::SCENARIO, $messages, [
+		$options = [
 			'context' => $context,
 			'search' => false,
-			'conversation' => $conversation,
-		]);
+		];
+		if ($conversation !== '') {
+			$options['conversation'] = $conversation;
+		}
+		return $hub->askNow($userId, Application::APP_ID, self::SCENARIO, $messages, $options);
 	}
 
 	/**
@@ -129,7 +167,7 @@ class HubClient {
 	 * re-seeds AI-Hub from the history Talk-Bot hands over.
 	 */
 	public function forget(string $userId, string $conversation): void {
-		$hub = $this->hub();
+		$hub = $this->hubForCleanup();
 		if ($hub !== null && method_exists($hub, 'forgetConversation')) {
 			$hub->forgetConversation($userId, Application::APP_ID, $conversation);
 		}

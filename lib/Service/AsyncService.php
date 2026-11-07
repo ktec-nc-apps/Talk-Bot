@@ -43,6 +43,7 @@ class AsyncService {
 		private ConfigService $config,
 		private IJobList $jobList,
 		private LoggerInterface $logger,
+		private PendingStore $pending,
 	) {
 	}
 
@@ -82,20 +83,23 @@ class AsyncService {
 			$this->logger->warning(
 				'Talk-Bot: could not hand the answer off over HTTP, queuing a background job instead: ' . $e->getMessage(),
 			);
-			// The message is not put in the job's arguments: they are capped at 4000
-			// bytes, and a Japanese message of 656 characters or more ran past it and
-			// threw (review T5). It is left in the app config and fetched by the job.
-			// The time is part of the name, so a message the job never came for (cron
-			// stopped) can be swept once it is a day old (HistoryExpiry).
-			$ref = $this->timeFactory->getTime() . '_' . $this->random->generate(24, ISecureRandom::CHAR_ALPHANUMERIC);
-			\OCP\Server::get(\OCP\IConfig::class)->setAppValue('ktec_talkbot', 'pending_' . $ref, $text);
-			$this->jobList->add(ReplyJob::class, [
-				'token' => $token,
-				'userId' => $userId,
-				'messageId' => $messageId,
-				'ref' => $ref,
-			]);
+			$this->queue($token, $userId, $messageId, $text);
 		}
+	}
+
+	/**
+	 * Leave the answer to a background job. The message is not put in the job's
+	 * arguments: they are capped at 4000 bytes, and a Japanese message of 656
+	 * characters or more ran past it and threw (review T5). It is parked in the
+	 * app's data folder (PendingStore) and fetched by the job.
+	 */
+	private function queue(string $token, string $userId, int $messageId, string $text): void {
+		$this->jobList->add(ReplyJob::class, [
+			'token' => $token,
+			'userId' => $userId,
+			'messageId' => $messageId,
+			'ref' => $this->pending->park($text),
+		]);
 	}
 
 	public function sign(string $body): string {

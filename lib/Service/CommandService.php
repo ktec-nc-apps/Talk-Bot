@@ -79,7 +79,7 @@ class CommandService {
 			case 'status':
 				return CommandResult::reply($this->status($token, $userId, $l));
 			case 'model':
-				return CommandResult::reply($this->model($l));
+				return CommandResult::reply($this->model($userId, $l));
 			case 'update':
 				return CommandResult::reply($l->t('Talk-Bot now answers through AI-Hub. The AI service, model and any command line tool are managed in AI-Hub — open Administration settings → AI-Hub to change or update them.'));
 			case 'whoami':
@@ -193,7 +193,7 @@ class CommandService {
 
 	private function status(string $token, string $userId, IL10N $l): string {
 		$lines = [];
-		$hub = $this->hub->status();
+		$hub = $this->hub->status($userId);
 		if ($hub === null) {
 			$lines[] = $l->t('AI-Hub is required and is not installed.');
 		} elseif (empty($hub['ready'])) {
@@ -210,8 +210,8 @@ class CommandService {
 	 * ?model — informational. It shows the model AI-Hub answers Talk-Bot's chat
 	 * with; the model is chosen in AI-Hub, not here.
 	 */
-	private function model(IL10N $l): string {
-		$hub = $this->hub->status();
+	private function model(string $userId, IL10N $l): string {
+		$hub = $this->hub->status($userId);
 		if ($hub === null) {
 			return $l->t('AI-Hub is required and is not installed, so there is no model yet. An administrator needs to install and set it up.');
 		}

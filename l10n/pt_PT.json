@@ -41,13 +41,13 @@
         "🪙 Heads": "🪙 Cara",
         "🪙 Tails": "🪙 Coroa",
         "There is nothing to undo yet.": "Ainda não há nada para anular.",
-        "Removed the last exchange.": "A última troca foi removida.",
+        "Removed the last exchange.": "A última troca de mensagens foi removida.",
         "There is nothing to answer again yet.": "Ainda não há nada para responder outra vez.",
         "There is no conversation to summarize yet.": "Ainda não há conversa para resumir.",
         "🎲 You rolled %1$s (d%2$s).": "🎲 Saiu %1$s (d%2$s).",
         "🎲 You rolled %1$s = %2$s (%3$s×d%4$s).": "🎲 Saiu %1$s = %2$s (%3$s×d%4$s).",
         "I did not understand that. Try ?roll, ?roll 20 or ?roll 2d6.": "Não percebi. Experimente ?roll, ?roll 20 ou ?roll 2d6.",
-        "This conversation replies in \"%s\". Use ?lang off to follow each user instead.": "Esta conversa responde em «%s». Use ?lang off para seguir cada utilizador.",
+        "This conversation replies in \"%s\". Use ?lang off to follow each user instead.": "Esta conversa responde em «%s». Use ?lang off para responder no idioma de cada utilizador.",
         "This conversation follows the server default (\"%s\"). Set another with ?lang <code>.": "Esta conversa segue a predefinição do servidor («%s»). Defina outra com ?lang <código>.",
         "This conversation replies in each user's own language. Set a fixed one with ?lang <code>, e.g. ?lang en.": "Esta conversa responde no idioma de cada utilizador. Defina um fixo com ?lang <código>, por exemplo ?lang en.",
         "Reply language cleared — I will follow each user's language.": "Idioma das respostas removido — vou seguir o idioma de cada utilizador.",
@@ -70,7 +70,7 @@
         "Talk-Bot commands": "Comandos do Talk-Bot",
         "Conversation": "Conversa",
         "forget the conversation and start over": "esquecer a conversa e recomeçar",
-        "remove the last exchange": "remover a última troca",
+        "remove the last exchange": "remover a última troca de mensagens",
         "answer the last question again": "responder outra vez à última pergunta",
         "summarize the conversation so far": "resumir a conversa até agora",
         "set the reply language for this conversation (e.g. ?lang en; ?lang off to follow each user's language)": "definir o idioma das respostas desta conversa (por exemplo ?lang en; ?lang off para seguir o idioma de cada utilizador)",
@@ -89,8 +89,8 @@
         "hear a short joke": "ouvir uma piada curta",
         "Anything else you write is answered by the model.": "Tudo o resto que escrever é respondido pelo modelo.",
         "_Remembered exchanges: %n_::_Remembered exchanges: %n_": [
-            "Trocas memorizadas: %n",
-            "Trocas memorizadas: %n"
+            "Trocas de mensagens memorizadas: %n",
+            "Trocas de mensagens memorizadas: %n"
         ]
     },
     "pluralForm": "nplurals=2; plural=(n > 1);"

@@ -41,7 +41,7 @@
         "🪙 Heads": "🪙 شیر",
         "🪙 Tails": "🪙 خط",
         "There is nothing to undo yet.": "هنوز چیزی برای واگرد وجود ندارد.",
-        "Removed the last exchange.": "آخرین تبادل حذف شد.",
+        "Removed the last exchange.": "آخرین پرسش و پاسخ حذف شد.",
         "There is nothing to answer again yet.": "هنوز چیزی برای پاسخ دوباره وجود ندارد.",
         "There is no conversation to summarize yet.": "هنوز گفت‌وگویی برای خلاصه کردن وجود ندارد.",
         "🎲 You rolled %1$s (d%2$s).": "🎲 عدد %1$s آمد (d%2$s).",
@@ -70,15 +70,15 @@
         "Talk-Bot commands": "فرمان‌های Talk-Bot",
         "Conversation": "گفت‌وگو",
         "forget the conversation and start over": "فراموش کردن گفت‌وگو و شروع دوباره",
-        "remove the last exchange": "حذف آخرین تبادل",
+        "remove the last exchange": "حذف آخرین پرسش و پاسخ",
         "answer the last question again": "پاسخ دوباره به آخرین پرسش",
-        "summarize the conversation so far": "خلاصهٔ گفت‌وگو تا اینجا",
+        "summarize the conversation so far": "خلاصه کردن گفت‌وگو تا اینجا",
         "set the reply language for this conversation (e.g. ?lang en; ?lang off to follow each user's language)": "تنظیم زبان پاسخ برای این گفت‌وگو (برای نمونه ?lang en؛ ?lang off برای پیروی از زبان هر کاربر)",
         "Info": "اطلاعات",
         "show this help": "نمایش این راهنما",
         "show the AI-Hub connection and memory": "نمایش اتصال AI-Hub و حافظه",
         "show the model AI-Hub answers with": "نمایش مدلی که AI-Hub با آن پاسخ می‌دهد",
-        "where to manage the AI service and model": "محل مدیریت سرویس هوش مصنوعی و مدل",
+        "where to manage the AI service and model": "نمایش محل مدیریت سرویس هوش مصنوعی و مدل",
         "show who you are": "نمایش اینکه شما چه کسی هستید",
         "show the app version": "نمایش نسخهٔ برنامه",
         "Fun": "سرگرمی",
@@ -89,8 +89,8 @@
         "hear a short joke": "شنیدن یک لطیفهٔ کوتاه",
         "Anything else you write is answered by the model.": "هر چیز دیگری که بنویسید را مدل پاسخ می‌دهد.",
         "_Remembered exchanges: %n_::_Remembered exchanges: %n_": [
-            "تبادل‌های به‌خاطرسپرده: %n",
-            "تبادل‌های به‌خاطرسپرده: %n"
+            "پرسش و پاسخ‌های به‌خاطرسپرده‌شده: %n",
+            "پرسش و پاسخ‌های به‌خاطرسپرده‌شده: %n"
         ]
     },
     "pluralForm": "nplurals=2; plural=(n > 1);"

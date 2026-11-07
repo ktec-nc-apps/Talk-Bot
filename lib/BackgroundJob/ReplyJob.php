@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\TalkBot\BackgroundJob;
 
+use OCA\TalkBot\Service\PendingStore;
 use OCA\TalkBot\Service\ReplyService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
@@ -23,6 +24,7 @@ class ReplyJob extends QueuedJob {
 	public function __construct(
 		ITimeFactory $time,
 		private ReplyService $replyService,
+		private PendingStore $pending,
 	) {
 		parent::__construct($time);
 	}
@@ -33,10 +35,8 @@ class ReplyJob extends QueuedJob {
 		}
 		$text = (string)($argument['text'] ?? '');
 		$ref = (string)($argument['ref'] ?? '');
-		if ($ref !== '' && preg_match('/^[A-Za-z0-9_]+$/', $ref)) {
-			$cfg = \OCP\Server::get(\OCP\IConfig::class);
-			$text = $cfg->getAppValue('ktec_talkbot', 'pending_' . $ref, '');
-			$cfg->deleteAppValue('ktec_talkbot', 'pending_' . $ref);
+		if ($ref !== '') {
+			$text = $this->pending->take($ref);
 		}
 		if ($text === '') {
 			return;

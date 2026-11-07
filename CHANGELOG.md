@@ -2,10 +2,28 @@
 
 All notable changes to Talk-Bot.
 
+## 2.2.3 — 2026-11-08
+
+Fixes from a review of the app, and every translation reviewed.
+（アプリ全体の見直しで見つかった問題を直し、すべての言語の訳を見直しました。）
+
+- A message is answered once only, even when the quick hand-off and the background job both reach it at the same moment, also on servers without a shared cache.
+  （素早い受け渡しと後ろの処理の両方が同じメッセージを同時に受け取っても、答えるのは 1 回だけになりました。共有キャッシュの無いサーバーでも同じです。）
+- A long message (about 650 Japanese characters or more) is answered again: it no longer overflows the background job's 4,000-byte limit.
+  （長いメッセージ（日本語でおよそ 650 文字以上）にも、また答えるようになりました。後ろの処理の 4,000 バイトの上限を超えなくなりました。）
+- When AI-Hub is enabled only for some groups, the bot now checks it for the person who wrote, not for the background request with nobody logged in, which made AI-Hub look switched off.
+  （AI-Hub を一部のグループだけで有効にしているとき、誰もログインしていない後ろの処理ではなく、書いた本人について確かめるようにしました。これまでは AI-Hub が無効に見えていました。）
+- AI-Hub's memory of a conversation is dropped with it when the conversation or the user is deleted, and when an answer is not delivered; turns that are not to be remembered (?summary, ?joke) are not kept by AI-Hub either.
+  （会話や利用者を削除したとき、また答えが届かなかったとき、AI-Hub が覚えている会話も一緒に消すようにしました。覚えない決まりのやり取り（?summary・?joke）は、AI-Hub にも残しません。）
+- The limit on answers being written at once is counted correctly when several arrive together.
+  （同時に作成できる回答の数を、いくつも同時に届いたときにも正しく数えるようにしました。）
+- Translations reviewed: the Japanese in full, and every other language line by line for wrong meanings, literal phrasing and inconsistent terms. Talk-Bot is listed in the App Store's AI category as well.
+  （訳を見直しました。日本語は全体を、ほかの言語は 1 行ずつ、意味の誤り・直訳・用語の揺れを点検しました。App Store の AI の分類にも載るようにしました。）
+
 ## 2.2.2 — 2026-10-19
 
 The bot's replies and settings in twenty-one languages, where until now there were English and Japanese only; and translations corrected after a review, among them the Japanese note shown when AI-Hub is installed but not yet set up. No feature was added or changed.
-（ボットの返事と設定画面を 21 の言語に対応させました。これまでは英語と日本語だけでした。あわせて翻訳の見直しを受けて訳を直しました。AI-Hub をインストールしたものの設定していないときに出る日本語の案内も、分かりやすくしました。機能の追加や変更はありません。）
+（ボットの返答と設定画面を 21 の言語に対応させました。これまでは英語と日本語だけでした。あわせて、翻訳の見直しで見つかった誤りを直しました。その中には、AI-Hub をインストール済みで未設定のときに表示される日本語の案内も含まれます。機能の追加や変更はありません。）
 
 ## 2.2.1 — 2026-10-11
 
@@ -53,100 +71,88 @@ requires AI-Hub.
 ## 2.1.0 — 2026-09-29
 
 Switch the model and update Claude Code from the chat.
-（チャットからモデルの切り替えと Claude Code の更新ができるようになった。）
+（チャットから、モデルの切り替えと Claude Code の更新ができるようになりました。）
 
 ### New
 
 - **`?model <name or number>` switches the model** (administrators only). Before switching, the
   bot sends the model one short test message and switches only if an answer comes back; a name
   Claude Code does not accept is refused with its reason, and the model stays as it was.
-  （**`?model <名前か番号>` でモデルを切り替える**（管理者のみ）。切り替える前に短い試しの一言を送り、
-  答えが返ったときだけ切り替える。Claude Code が受け付けない名前は理由を添えて断り、モデルはそのまま。）
+  （**`?model <名前か番号>` でモデルを切り替えられるようになりました**（管理者のみ）。切り替える前にモデルへ短いテストメッセージを送り、回答が返ったときだけ切り替えます。Claude Code が受け付けない名前は理由を示して拒否し、モデルは変わりません。）
 - **The short names `fable`, `opus`, `sonnet`, `haiku`** can be used; they always mean the newest
   model of that kind, and the reply says which model actually answers.
-  （**短い名前 `fable`・`opus`・`sonnet`・`haiku`** が使える。それぞれの種類の最新モデルを指し、
-  実際に答えるモデルを返事に添える。）
+  （**短縮名 `fable`・`opus`・`sonnet`・`haiku`** を使えるようになりました。それぞれ、その種類の最新モデルを指します。返答には、実際に回答するモデルの名前を添えます。）
 - **`?update` updates the Claude Code the bot uses** (administrators only). The bot says it is
   checking, then posts the old and new version (or that it is up to date) and any models the new
   version adds. Only one update runs at a time.
-  （**`?update` でボットの使う Claude Code を更新する**（管理者のみ）。「確かめています」と返し、
-  前後の版（または最新であること）と、新しく使えるモデルを投稿する。更新は同時に一つだけ。）
+  （**`?update` で、ボットが使う Claude Code を更新できるようになりました**（管理者のみ）。まず確認中であることを返し、更新前後のバージョン（または最新であること）と、新しいバージョンで使えるようになったモデルを投稿します。更新は同時に 1 つしか実行されません。）
 
 ### Fixed
 
 - **`?model` now lists the models the installed Claude Code knows**, read from Claude Code itself.
   The list was written into the app and had fallen behind: `claude-sonnet-5-5` was missing, and
   `?update` would have made it older still.
-  （**`?model` は、入っている Claude Code が知っているモデルを一覧にする**。Claude Code 自体から読み取る。
-  これまでは一覧をアプリに書き込んでいて古くなっており、`claude-sonnet-5-5` が出なかった。）
+  （**`?model` で、インストールされている Claude Code が対応するモデルを一覧表示するようになりました。** 一覧は Claude Code 自体から読み取ります。これまでは一覧をアプリに直接書き込んでいたため古くなっており、`claude-sonnet-5-5` が表示されず、`?update` で更新するとさらに差が広がるところでした。）
 - **`?model` is a command again.** It was not registered as one, so the model answered it in
   its own words instead of showing the model in use.
-  （**`?model` がコマンドとして動く**。コマンドとして登録されておらず、モデルが文章で答えていた。）
+  （**`?model` が再びコマンドとして動作するようになりました。** コマンドとして登録されていなかったため、使用中のモデルを表示する代わりに、モデル自身が文章で答えていました。）
 - The list of models for the Claude API was brought up to date.
-  （Claude API 用のモデル一覧を最新にした。）
+  （Claude API 用のモデル一覧を最新にしました。）
 
 ## 2.0.7 — 2026-09-25
 
 A release of fixes. The whole app was reviewed, and everything the review found is fixed here.
 Some of the fixes close security gaps, so **updating is recommended**.
-（修正の版。アプリ全体を点検し、見つかったものをすべて直した。安全に関わる直しを含むので、
-**更新を勧める**。）
+（不具合を修正したリリースです。アプリ全体を点検し、見つかった問題をすべて修正しました。セキュリティ上の問題の修正を含むため、**更新をお勧めします**。）
 
 ### Security
 
 - **API keys can no longer appear in a conversation.** A network error from Gemini could
   include the key in the message the bot posted; keys are now removed from every error the bot
   reports, and a failed answer posts a short notice instead of the provider's error text.
-  （API キーが会話に出ない。Gemini の通信エラーで、キーを含む文がそのまま投稿されることがあった。
-  ボットが知らせるすべてのエラーからキーを取り除き、失敗したときはプロバイダーのエラー文ではなく
-  短い知らせを出す。）
+  （**API キーが会話に表示されないようにしました。** Gemini のネットワークエラーで、キーを含むメッセージがそのまま投稿されることがありました。ボットが報告するすべてのエラーからキーを取り除き、回答に失敗したときは、プロバイダーのエラー文ではなく短い通知を投稿します。）
 - **Ordinary users are sandboxed with the Gemini command line tool too**; before, they could
   read files on the server.
-  （Gemini の CLI でも、一般ユーザーはサンドボックスで動く。これまでは、サーバーのファイルを読めた。）
+  （**Gemini のコマンドラインツールでも、一般ユーザーはサンドボックスで実行されるようになりました。** これまでは、サーバー上のファイルを読めました。）
 - **Administrator tools only work where nobody else reads the answer**: an administrator's
   one-to-one conversation with the bot's own account (new setting **The bot's own Talk
   account**), or a conversation they are alone in.
-  （管理者用のツールは、ほかの人に答えが見えない所でだけ動く。ボット用アカウントとの 1 対 1 の
-  会話（新しい設定 **ボット用の Talk アカウント**）か、管理者ひとりだけの会話。）
+  （**管理者用のツールは、ほかの人に回答が見えない場所でだけ動作するようになりました。** 対象は、管理者とボット用アカウントとの 1 対 1 の会話（新しい設定 **ボット用の Talk アカウント**）か、管理者が 1 人だけ参加している会話です。）
 - A signed request can no longer be replayed, and a first message that starts with `-` is no
   longer read as a command-line option.
-  （署名付きの要求を再送できない。`-` で始まる最初の投稿を、CLI のオプションとして読まない。）
+  （署名付きのリクエストを再送（リプレイ）できないようにしました。また、`-` で始まる最初のメッセージを、コマンドラインのオプションとして解釈しないようにしました。）
 
 ### New settings
 
 - **Questions per user per minute** (default 10), **answers in progress at once, per user**
   (default 2) and **for everyone together** (default 4). 0 means no limit.
   （**1 人あたり 1 分間に受け付ける質問の数**（既定 10）、**1 人あたりの同時に作成中の回答の数**（既定 2）、
-  **全員合わせて同時に作成中の回答の数**（既定 4）。0 は無制限。）
+  **全員合わせて同時に作成中の回答の数**（既定 4）。0 は無制限です。）
 - **Days to keep a conversation's history** — forgotten this many days after its last message.
   The default, 0, keeps it until `?reset`, as before.
-  （**会話の履歴を残す日数** — 最後の発言からこの日数で忘れる。既定の 0 は、これまでどおり
-  `?reset` まで残す。）
+  （**会話の履歴を残す日数** ― 最後の投稿からこの日数が過ぎると、会話の内容を忘れます。既定値の 0 では、これまでどおり `?reset` するまで残ります。）
 
 ### Fixed
 
 - **Nextcloud 31 or later is now required.** On Nextcloud 30 (Talk 20) this kind of bot cannot
   run at all, so it is no longer offered there.
-  （**Nextcloud 31 以降が必要になった。** Nextcloud 30（Talk 20）ではこの形のボットが動かないため、
-  対象から外した。）
+  （**Nextcloud 31 以降が必要になりました。** Nextcloud 30（Talk 20）ではこの種類のボットがまったく動作しないため、対応対象から外しました。）
 - Long messages (over about 650 Japanese characters) no longer make Talk fail to send them;
   long conversations no longer exceed the command line's argument limit.
-  （長い投稿（日本語で約 650 文字超）で Talk の送信が失敗しない。長い会話でも CLI の引数の上限を超えない。）
+  （長いメッセージ（日本語で約 650 文字を超えるもの）でも、Talk への送信が失敗しないようにしました。長い会話でも、コマンドラインの引数の上限を超えないようにしました。）
 - Whether an answer was handed over is decided correctly, so an answer is neither lost nor
   posted twice. On PHP 8.1/8.2 the command line tool's exit code is read correctly, and a timed
   out tool leaves no processes behind.
-  （答えの引き渡しの成否を正しく判断し、答えを失くしたり二重に投稿したりしない。PHP 8.1/8.2 でも
-  CLI の終了コードを正しく読む。時間切れの CLI がプロセスを残さない。）
+  （回答の引き渡しに成功したかどうかを正しく判定し、回答が失われたり二重に投稿されたりしないようにしました。PHP 8.1/8.2 でもコマンドラインツールの終了コードを正しく読み取ります。タイムアウトしたコマンドラインツールがプロセスを残さないようにしました。）
 - Messages written at the same moment no longer lose part of the history; `?lang` is limited
   to the conversation's moderators.
-  （同時の投稿で履歴が欠けない。`?lang` は会話のモデレーターだけが変えられる。）
+  （同時に書き込まれたメッセージで、履歴の一部が失われないようにしました。`?lang` を変更できるのは、会話のモデレーターだけになりました。）
 - Disabling or removing the app also removes the bot from Talk.
-  （アプリを無効化・削除すると、Talk のボット登録も消える。）
+  （アプリを無効化または削除すると、Talk からボットも削除されるようになりました。）
 - The command line check in the admin settings ("no path configured", exit code) and
   `?status`'s "Remembered exchanges" are translated; the Japanese wording was reviewed. The app
   description lists the current 15 commands.
-  （管理画面の CLI の確認結果（パス未設定・終了コード）と、`?status` の「記憶しているやり取り」を
-  翻訳した。日本語の文言を見直した。アプリの説明のコマンド一覧を、今の 15 個に合わせた。）
+  （管理画面のコマンドラインツールの確認結果（パス未設定・終了コード）と、`?status` の「記憶しているやり取り」を翻訳しました。日本語の文言も見直しました。アプリの説明のコマンド一覧を、現在の 15 個に合わせました。）
 
 ## 2.0.6 — 2026-09-17
 
@@ -156,6 +162,4 @@ Some of the fixes close security gaps, so **updating is recommended**.
   is widened from 30–34 to 30–35. The app itself is unchanged from 2.0.5: it was tested
   on Nextcloud 35 against the changes that release makes for apps, and ran without
   modification.
-  （**Nextcloud 35 に対応した。それ以外の変更はない。** 対応範囲を 30〜34 から 30〜35 に
-  広げた。アプリ本体は 2.0.5 から変わっていない。Nextcloud 35 でアプリ向けに変わった点に
-  照らして試験し、修正なしで動くことを確かめた。）
+  （**Nextcloud 35 に対応しました。それ以外の変更はありません。** 対応範囲を 30〜34 から 30〜35 に広げました。アプリ本体は 2.0.5 から変わっていません。Nextcloud 35 でアプリ向けに変更された点に照らしてテストし、修正なしで動作することを確認しました。）
