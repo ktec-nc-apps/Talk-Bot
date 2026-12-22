@@ -91,6 +91,12 @@ OC.L10N.register(
     "Anything else you write is answered by the model.": "Mọi điều khác bạn viết sẽ được mô hình trả lời.",
     "_Remembered exchanges: %n_::_Remembered exchanges: %n_": [
         "Số lượt trao đổi đã ghi nhớ: %n"
-    ]
+    ],
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(Câu trả lời đã đạt giới hạn độ dài và dừng tại đây. Hãy yêu cầu tiếp tục để xem phần còn lại.)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "Câu trả lời quá dài nên không thể hoàn tất. Hãy yêu cầu ít hơn mỗi lần.",
+    "The AI service is busy right now. Please try again in a few minutes.": "Dịch vụ AI hiện đang quá tải. Vui lòng thử lại sau vài phút.",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "Dịch vụ AI không trả lời kịp thời. Hãy thử lại hoặc yêu cầu ít hơn mỗi lần.",
+    "The AI declined to answer this question. Try putting it another way.": "AI đã từ chối trả lời câu hỏi này. Hãy thử diễn đạt theo cách khác.",
+    "The AI service is not signed in, so it cannot answer. Ask an administrator to sign in again in Administration settings → AI-Hub.": "Dịch vụ AI chưa đăng nhập nên không thể trả lời. Hãy nhờ quản trị viên đăng nhập lại trong Cài đặt quản trị → AI-Hub."
 },
 "nplurals=1; plural=0;");

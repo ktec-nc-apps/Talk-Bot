@@ -92,7 +92,13 @@
             "Запомнено обменов репликами: %n",
             "Запомнено обменов репликами: %n",
             "Запомнено обменов репликами: %n"
-        ]
+        ],
+        "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(Ответ достиг предельной длины и обрывается здесь. Чтобы получить остальное, попросите продолжить.)",
+        "The answer was too long and could not be finished. Ask for less at a time.": "Ответ оказался слишком длинным, и завершить его не удалось. Запрашивайте меньше за один раз.",
+        "The AI service is busy right now. Please try again in a few minutes.": "Сервис ИИ сейчас перегружен. Повторите попытку через несколько минут.",
+        "The AI service did not answer in time. Try again, or ask for less at a time.": "Сервис ИИ не ответил вовремя. Повторите попытку или запрашивайте меньше за один раз.",
+        "The AI declined to answer this question. Try putting it another way.": "ИИ отказался отвечать на этот вопрос. Попробуйте сформулировать его иначе.",
+        "The AI service is not signed in, so it cannot answer. Ask an administrator to sign in again in Administration settings → AI-Hub.": "Сервис ИИ не авторизован и не может ответить. Попросите администратора войти снова в Настройках администрирования → AI-Hub."
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 }

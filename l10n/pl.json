@@ -93,7 +93,13 @@
             "Zapamiętane wymiany wiadomości: %n",
             "Zapamiętane wymiany wiadomości: %n",
             "Zapamiętane wymiany wiadomości: %n"
-        ]
+        ],
+        "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(Odpowiedź osiągnęła limit długości i kończy się tutaj. Poproś o kontynuację, aby zobaczyć resztę.)",
+        "The answer was too long and could not be finished. Ask for less at a time.": "Odpowiedź była zbyt długa i nie udało się jej dokończyć. Poproś o mniej naraz.",
+        "The AI service is busy right now. Please try again in a few minutes.": "Usługa AI jest teraz przeciążona. Spróbuj ponownie za kilka minut.",
+        "The AI service did not answer in time. Try again, or ask for less at a time.": "Usługa AI nie odpowiedziała na czas. Spróbuj ponownie lub poproś o mniej naraz.",
+        "The AI declined to answer this question. Try putting it another way.": "AI odmówiła odpowiedzi na to pytanie. Spróbuj sformułować je inaczej.",
+        "The AI service is not signed in, so it cannot answer. Ask an administrator to sign in again in Administration settings → AI-Hub.": "Usługa AI nie jest zalogowana, więc nie może odpowiedzieć. Poproś administratora o ponowne zalogowanie w Ustawieniach administracyjnych → AI-Hub."
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);"
 }

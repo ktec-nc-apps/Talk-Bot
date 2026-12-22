@@ -37,6 +37,25 @@ class SessionService {
 	 * @return list<array{role: string, text: string}> Oldest first.
 	 */
 	public function getHistory(string $token, string $userId): array {
+		return $this->read($token, $userId)['history'];
+	}
+
+	/**
+	 * What to hand to appendTurn() and replaceAnswer() with an answer that is only now being
+	 * made: it lets them tell that the conversation was forgotten in the meantime.
+	 */
+	public function mark(string $token, string $userId): string {
+		return $this->read($token, $userId)['mark'];
+	}
+
+	/**
+	 * The stored row. 'mark' is 'none' without one, 'row' for one never reset, or else the
+	 * name its last reset gave it. That name is an element of the stored list which is no
+	 * turn, so an earlier version of the app reads past it.
+	 *
+	 * @return array{mark: string, history: list<array{role: string, text: string}>}
+	 */
+	private function read(string $token, string $userId): array {
 		$query = $this->db->getQueryBuilder();
 		$query->select('history')
 			->from(self::TABLE)
@@ -48,16 +67,16 @@ class SessionService {
 		$row = $result->fetch();
 		$result->closeCursor();
 
-		if ($row === false || !is_string($row['history'])) {
-			return [];
+		if ($row === false) {
+			return ['mark' => 'none', 'history' => []];
 		}
-		$decoded = json_decode($row['history'], true);
-		if (!is_array($decoded)) {
-			return [];
-		}
-
+		$decoded = json_decode((string)$row['history'], true);
+		$mark = 'row';
 		$history = [];
-		foreach ($decoded as $turn) {
+		foreach (is_array($decoded) ? $decoded : [] as $turn) {
+			if (is_array($turn) && is_string($turn['reset'] ?? null)) {
+				$mark = $turn['reset'];
+			}
 			if (is_array($turn) && isset($turn['role'], $turn['text']) && is_string($turn['text'])) {
 				$history[] = [
 					'role' => $turn['role'] === 'assistant' ? 'assistant' : 'user',
@@ -65,19 +84,52 @@ class SessionService {
 				];
 			}
 		}
-		return $this->trim($history);
+		return ['mark' => $mark, 'history' => $this->trim($history)];
 	}
 
-	/** Append one exchange, keeping only the most recent turns. */
-	public function appendTurn(string $token, string $userId, string $question, string $answer): void {
+	/**
+	 * Append one exchange, keeping only the most recent turns.
+	 *
+	 * @param ?string $mark mark() from before the answer was made: when the conversation was
+	 *                      forgotten since then, the exchange belongs to it and is not kept.
+	 */
+	public function appendTurn(string $token, string $userId, string $question, string $answer, ?string $mark = null): void {
 		// Two answers finishing together must not each write back the history they read,
 		// or one exchange is lost (review T15).
-		$this->locked($token, $userId, function () use ($token, $userId, $question, $answer): void {
-			$history = $this->getHistory($token, $userId);
+		$this->locked($token, $userId, function () use ($token, $userId, $question, $answer, $mark): void {
+			['mark' => $now, 'history' => $history] = $this->read($token, $userId);
+			if ($mark !== null && !self::sameConversation($mark, $now)) {
+				return;
+			}
 			$history[] = ['role' => 'user', 'text' => $question];
 			$history[] = ['role' => 'assistant', 'text' => $answer];
-			$this->store($token, $userId, $this->trim($history));
+			$this->store($token, $userId, $this->trim($history), $now);
 		});
+	}
+
+	/**
+	 * Put a new answer in place of the one $question got (?retry). Nothing is written when
+	 * that exchange is no longer there (?undo or ?reset came first).
+	 */
+	public function replaceAnswer(string $token, string $userId, string $question, string $answer, string $mark): void {
+		$this->locked($token, $userId, function () use ($token, $userId, $question, $answer, $mark): void {
+			['mark' => $now, 'history' => $history] = $this->read($token, $userId);
+			if (!self::sameConversation($mark, $now)) {
+				return;
+			}
+			for ($i = count($history) - 1; $i >= 1; $i--) {
+				if ($history[$i]['role'] === 'assistant' && $history[$i - 1] === ['role' => 'user', 'text' => $question]) {
+					$history[$i]['text'] = $answer;
+					$this->store($token, $userId, $history, $now);
+					return;
+				}
+			}
+		});
+	}
+
+	private static function sameConversation(string $before, string $now): bool {
+		// 'none' to 'row': another answer began the conversation meanwhile
+		return $before === $now || ($before === 'none' && $now === 'row');
 	}
 
 	/**
@@ -89,7 +141,7 @@ class SessionService {
 	private function locked(string $token, string $userId, callable $fn): mixed {
 		$cache = $this->cacheFactory->isAvailable() ? $this->cacheFactory->createDistributed('ktec_talkbot') : null;
 		if (!$cache instanceof IMemcache) {
-			return $fn();
+			return $this->lockedByFile($token, $userId, $fn);
 		}
 		$key = 'histlock_' . hash('sha256', $token . "\0" . $userId);
 		$mine = bin2hex(random_bytes(8));
@@ -108,6 +160,25 @@ class SessionService {
 			if ($held) {
 				$cache->cad($key, $mine);
 			}
+		}
+	}
+
+	/** locked() where there is no shared cache: a lock on one of a few fixed files. */
+	private function lockedByFile(string $token, string $userId, callable $fn): mixed {
+		$file = sys_get_temp_dir() . '/ktec_talkbot_lock_' . (crc32($token . "\0" . $userId) % 16);
+		$handle = @fopen($file, 'c');
+		if ($handle === false) {
+			return $fn();
+		}
+		@chmod($file, 0600);
+		$until = microtime(true) + 10;
+		while (!flock($handle, LOCK_EX | LOCK_NB) && microtime(true) < $until) {
+			usleep(20000);
+		}
+		try {
+			return $fn();
+		} finally {
+			fclose($handle);
 		}
 	}
 
@@ -162,33 +233,55 @@ class SessionService {
 	}
 
 	/**
+	 * The question of the most recent exchange and the history before it, or null when there
+	 * is none. Nothing is changed. Used by retry.
+	 *
+	 * @return array{question: string, before: list<array{role: string, text: string}>}|null
+	 */
+	public function lastExchange(string $token, string $userId): ?array {
+		$history = $this->getHistory($token, $userId);
+		$i = self::lastQuestion($history);
+		return $i === null ? null : ['question' => $history[$i]['text'], 'before' => array_slice($history, 0, $i)];
+	}
+
+	/** @param list<array{role: string, text: string}> $history @return ?int where the last answered question is */
+	private static function lastQuestion(array $history): ?int {
+		for ($i = count($history) - 1; $i >= 1; $i--) {
+			if ($history[$i]['role'] === 'assistant' && $history[$i - 1]['role'] === 'user') {
+				return $i - 1;
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * Drop the most recent user+assistant exchange and return the user's question
-	 * from it, or null if there is nothing to drop. Used by retry and undo.
+	 * from it, or null if there is nothing to drop. Used by undo.
 	 */
 	public function dropLastExchange(string $token, string $userId): ?string {
 		// Under the same lock as appendTurn: an answer saved meanwhile would otherwise be
 		// overwritten by the history read before it, or bring back the dropped exchange.
 		return $this->locked($token, $userId, function () use ($token, $userId): ?string {
-			$history = $this->getHistory($token, $userId);
-			// Find the last assistant turn and the user turn right before it.
-			for ($i = count($history) - 1; $i >= 1; $i--) {
-				if ($history[$i]['role'] === 'assistant' && $history[$i - 1]['role'] === 'user') {
-					$question = $history[$i - 1]['text'];
-					array_splice($history, $i - 1, 2);
-					$this->store($token, $userId, array_values($history));
-					return $question;
-				}
+			['mark' => $mark, 'history' => $history] = $this->read($token, $userId);
+			$i = self::lastQuestion($history);
+			if ($i === null) {
+				return null;
 			}
-			return null;
+			$question = $history[$i]['text'];
+			array_splice($history, $i, 2);
+			$this->store($token, $userId, $history, $mark);
+			return $question;
 		});
 	}
 
+	/**
+	 * Forget the conversation. The row stays, with nothing in it but a new name, so that an
+	 * answer still being made to an earlier message does not bring the conversation back.
+	 */
 	public function reset(string $token, string $userId): void {
-		$query = $this->db->getQueryBuilder();
-		$query->delete(self::TABLE)
-			->where($query->expr()->eq('token', $query->createNamedParameter($token)))
-			->andWhere($query->expr()->eq('user_id', $query->createNamedParameter($userId)));
-		$query->executeStatement();
+		$this->locked($token, $userId, function () use ($token, $userId): void {
+			$this->store($token, $userId, [], bin2hex(random_bytes(8)));
+		});
 	}
 
 	public function countTurns(string $token, string $userId): int {
@@ -196,8 +289,11 @@ class SessionService {
 	}
 
 	/** @param list<array{role: string, text: string}> $history */
-	private function store(string $token, string $userId, array $history): void {
+	private function store(string $token, string $userId, array $history, string $mark): void {
 		$now = $this->timeFactory->getTime();
+		if ($mark !== 'none' && $mark !== 'row') {
+			array_unshift($history, ['reset' => $mark]);
+		}
 		$encoded = json_encode($history, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 		if ($encoded === false) {
 			return;

@@ -92,6 +92,12 @@ OC.L10N.register(
     "_Remembered exchanges: %n_::_Remembered exchanges: %n_": [
         "Hatırlanan karşılıklı mesaj: %n",
         "Hatırlanan karşılıklı mesaj: %n"
-    ]
+    ],
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(Yanıt uzunluk sınırına ulaştı ve burada bitiyor. Kalanı için devam etmesini isteyin.)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "Yanıt çok uzun olduğu için tamamlanamadı. Bir seferde daha az şey isteyin.",
+    "The AI service is busy right now. Please try again in a few minutes.": "Yapay zekâ hizmeti şu anda yoğun. Lütfen birkaç dakika sonra yeniden deneyin.",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "Yapay zekâ hizmeti zamanında yanıt vermedi. Yeniden deneyin veya bir seferde daha az şey isteyin.",
+    "The AI declined to answer this question. Try putting it another way.": "Yapay zekâ bu soruyu yanıtlamayı reddetti. Soruyu başka bir şekilde sormayı deneyin.",
+    "The AI service is not signed in, so it cannot answer. Ask an administrator to sign in again in Administration settings → AI-Hub.": "Yapay zekâ hizmetinde oturum açılmadığı için yanıt veremiyor. Bir yöneticiden Yönetim ayarları → AI-Hub’da yeniden oturum açmasını isteyin."
 },
 "nplurals=2; plural=(n > 1);");

@@ -8,63 +8,6 @@ declare(strict_types=1);
 require __DIR__ . '/boot.php';
 require __DIR__ . '/fakes.php';
 
-/** A database holding one conversation's history row, as SessionService reads and writes it. */
-function db(array &$row): object {
-	$qb = null;
-	$make = function () use (&$row, &$qb): object {
-		$state = ['op' => 'select', 'set' => []];
-		$self = null;
-		$chain = function (string $op = '') use (&$self, &$state) {
-			return function (...$a) use (&$self, &$state, $op) {
-				if ($op !== '') {
-					$state['op'] = $op;
-				}
-				return $self;
-			};
-		};
-		$self = stub(OCP\DB\QueryBuilder\IQueryBuilder::class, [
-			'select' => $chain('select'), 'from' => $chain(), 'where' => $chain(), 'andWhere' => $chain(),
-			'setMaxResults' => $chain(), 'update' => $chain('update'), 'insert' => $chain('insert'), 'delete' => $chain('delete'),
-			'set' => function ($k, $v) use (&$self, &$state) { $state['set'][$k] = $v; return $self; },
-			'values' => function (array $v) use (&$self, &$state) { $state['set'] = $v; return $self; },
-			'expr' => static fn () => stub(OCP\DB\QueryBuilder\IExpressionBuilder::class, [
-				'eq' => static fn (...$a) => '1=1', 'lt' => static fn (...$a) => '1=1',
-			]),
-			'createNamedParameter' => static fn ($v, $t = null, $p = null) => $v,
-			'executeQuery' => function ($c = null) use (&$row) {
-				$rows = $row === [] ? [] : [$row];
-				return stub(OCP\DB\IResult::class, ['fetch' => function ($m = null) use (&$rows) { return array_shift($rows) ?? false; }]);
-			},
-			'executeStatement' => function ($c = null) use (&$row, &$state) {
-				if ($state['op'] === 'update') {
-					if ($row === []) {
-						return 0;
-					}
-					$row['history'] = $state['set']['history'];
-					return 1;
-				}
-				if ($state['op'] === 'insert') {
-					$row = ['history' => $state['set']['history']];
-				}
-				return 1;
-			},
-		]);
-		return $self;
-	};
-	return stub(OCP\IDBConnection::class, ['getQueryBuilder' => $make]);
-}
-
-function sessionService(array &$row, object $cache): OCA\TalkBot\Service\SessionService {
-	$factory = cacheFactory($cache);
-	server([OCP\ICacheFactory::class => $factory]);
-	return build(OCA\TalkBot\Service\SessionService::class, [
-		'db' => db($row),
-		'timeFactory' => stub(OCP\AppFramework\Utility\ITimeFactory::class, ['getTime' => static fn () => 1]),
-		'config' => config(),
-		'cacheFactory' => $factory,
-	]);
-}
-
 $lockKey = 'histlock_' . hash('sha256', "tok\0alice");
 
 attempt('a request that gave up waiting leaves the holder\'s lock alone', function () use ($lockKey) {

@@ -91,7 +91,13 @@
         "_Remembered exchanges: %n_::_Remembered exchanges: %n_": [
             "याद रखे गए आदान-प्रदान: %n",
             "याद रखे गए आदान-प्रदान: %n"
-        ]
+        ],
+        "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(उत्तर लंबाई की सीमा तक पहुँच गया और यहीं रुक गया। बाकी के लिए जारी रखने को कहें।)",
+        "The answer was too long and could not be finished. Ask for less at a time.": "उत्तर बहुत लंबा था और पूरा नहीं हो सका। एक बार में कम माँगें।",
+        "The AI service is busy right now. Please try again in a few minutes.": "AI सेवा अभी व्यस्त है। कृपया कुछ मिनट बाद फिर कोशिश करें।",
+        "The AI service did not answer in time. Try again, or ask for less at a time.": "AI सेवा ने समय पर उत्तर नहीं दिया। फिर कोशिश करें, या एक बार में कम माँगें।",
+        "The AI declined to answer this question. Try putting it another way.": "AI ने इस प्रश्न का उत्तर देने से मना कर दिया। इसे किसी और तरह से पूछकर देखें।",
+        "The AI service is not signed in, so it cannot answer. Ask an administrator to sign in again in Administration settings → AI-Hub.": "AI सेवा साइन इन नहीं है, इसलिए उत्तर नहीं दे सकती। व्यवस्थापक से प्रशासन सेटिंग्स → AI-Hub में फिर से साइन इन करने को कहें।"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

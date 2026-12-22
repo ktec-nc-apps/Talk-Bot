@@ -91,6 +91,12 @@ OC.L10N.register(
     "Anything else you write is answered by the model.": "그 밖에 쓰는 내용은 모두 모델이 답합니다.",
     "_Remembered exchanges: %n_::_Remembered exchanges: %n_": [
         "기억한 대화 수: %n"
-    ]
+    ],
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(답변이 길이 제한에 도달하여 여기서 끊겼습니다. 나머지가 필요하면 계속해 달라고 요청하세요.)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "답변이 너무 길어 끝까지 작성하지 못했습니다. 한 번에 요청하는 양을 줄여 주세요.",
+    "The AI service is busy right now. Please try again in a few minutes.": "지금 AI 서비스가 혼잡합니다. 몇 분 후에 다시 시도해 주세요.",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "AI 서비스가 제시간에 답하지 않았습니다. 다시 시도하거나 한 번에 요청하는 양을 줄여 주세요.",
+    "The AI declined to answer this question. Try putting it another way.": "AI가 이 질문에 대한 답변을 거절했습니다. 다른 방식으로 질문해 보세요.",
+    "The AI service is not signed in, so it cannot answer. Ask an administrator to sign in again in Administration settings → AI-Hub.": "AI 서비스가 로그인되어 있지 않아 답할 수 없습니다. 관리자에게 관리 설정 → AI-Hub에서 다시 로그인해 달라고 요청하세요."
 },
 "nplurals=1; plural=0;");

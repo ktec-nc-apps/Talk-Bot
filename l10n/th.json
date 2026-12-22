@@ -90,7 +90,13 @@
         "Anything else you write is answered by the model.": "สิ่งอื่นที่คุณเขียน โมเดลจะเป็นผู้ตอบ",
         "_Remembered exchanges: %n_::_Remembered exchanges: %n_": [
             "การโต้ตอบที่จำไว้: %n"
-        ]
+        ],
+        "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(คำตอบถึงขีดจำกัดความยาวและหยุดตรงนี้ หากต้องการส่วนที่เหลือ ให้ขอให้ตอบต่อ)",
+        "The answer was too long and could not be finished. Ask for less at a time.": "คำตอบยาวเกินไปจึงตอบให้จบไม่ได้ โปรดขอให้น้อยลงในแต่ละครั้ง",
+        "The AI service is busy right now. Please try again in a few minutes.": "ขณะนี้บริการ AI มีผู้ใช้หนาแน่น โปรดลองอีกครั้งในอีกไม่กี่นาที",
+        "The AI service did not answer in time. Try again, or ask for less at a time.": "บริการ AI ไม่ตอบภายในเวลาที่กำหนด โปรดลองอีกครั้ง หรือขอให้น้อยลงในแต่ละครั้ง",
+        "The AI declined to answer this question. Try putting it another way.": "AI ปฏิเสธที่จะตอบคำถามนี้ โปรดลองถามด้วยวิธีอื่น",
+        "The AI service is not signed in, so it cannot answer. Ask an administrator to sign in again in Administration settings → AI-Hub.": "บริการ AI ยังไม่ได้ลงชื่อเข้าใช้จึงตอบไม่ได้ ขอให้ผู้ดูแลลงชื่อเข้าใช้อีกครั้งที่ การตั้งค่าผู้ดูแล → AI-Hub"
     },
     "pluralForm": "nplurals=1; plural=0;"
 }

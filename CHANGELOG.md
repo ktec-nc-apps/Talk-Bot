@@ -2,6 +2,22 @@
 
 All notable changes to Talk-Bot.
 
+## 2.2.4 — 2026-12-23
+
+Fixes from a second review of the app. AI-Hub 0.1.9 is recommended with it; earlier versions of AI-Hub still work.
+（2 回目の点検で見つかった問題を直しました。AI-Hub 0.1.9 と一緒に使うことをおすすめします。それより前の AI-Hub でも動きます。）
+
+- Two messages sent one right after the other are both remembered, and ?reset while an answer is being written really clears the conversation.
+  （続けて送った 2 つのメッセージが、両方とも記憶に残るようになりました。回答の作成中に ?reset しても、会話が確実に消えます。）
+- ?retry keeps the earlier answer until the new one has been posted; when the retry failed, that exchange was lost.
+  （?retry は、新しい回答を投稿できるまで元の回答を残します。これまでは、やり直しに失敗すると、そのやり取りが消えていました。）
+- A long answer is posted in several messages instead of being cut off. Code blocks stay whole, and only the first message notifies.
+  （長い回答は、途中で切らず、いくつかのメッセージに分けて投稿します。コードの表示は崩れず、通知は最初の 1 通だけです。）
+- When there is no answer, the bot says why: the AI service is busy, too slow, not signed in, declined, or the answer was too long.
+  （回答できなかったときは、理由（混雑、時間切れ、サインイン切れ、回答の拒否、長すぎる回答）を伝えます。）
+- Example code in an answer is no longer missing lines.
+  （回答に含まれるコード例の行が欠けることがなくなりました。）
+
 ## 2.2.3 — 2026-11-08
 
 Fixes from a review of the app, and every translation reviewed.

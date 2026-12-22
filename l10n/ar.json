@@ -95,7 +95,13 @@
             "الأسئلة والأجوبة المحفوظة: %n",
             "الأسئلة والأجوبة المحفوظة: %n",
             "الأسئلة والأجوبة المحفوظة: %n"
-        ]
+        ],
+        "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(بلغت الإجابة الحد الأقصى للطول وتوقفت هنا. اطلب المتابعة للحصول على البقية.)",
+        "The answer was too long and could not be finished. Ask for less at a time.": "كانت الإجابة طويلة جدًا وتعذّر إكمالها. اطلب قدرًا أقل في كل مرة.",
+        "The AI service is busy right now. Please try again in a few minutes.": "خدمة الذكاء الاصطناعي مشغولة الآن. يُرجى المحاولة مرة أخرى بعد بضع دقائق.",
+        "The AI service did not answer in time. Try again, or ask for less at a time.": "لم تُجب خدمة الذكاء الاصطناعي في الوقت المناسب. حاول مرة أخرى أو اطلب قدرًا أقل في كل مرة.",
+        "The AI declined to answer this question. Try putting it another way.": "رفض الذكاء الاصطناعي الإجابة عن هذا السؤال. جرّب صياغته بطريقة أخرى.",
+        "The AI service is not signed in, so it cannot answer. Ask an administrator to sign in again in Administration settings → AI-Hub.": "خدمة الذكاء الاصطناعي غير مسجَّلة الدخول ولا يمكنها الإجابة. اطلب من المسؤول تسجيل الدخول مجددًا في إعدادات الإدارة ← AI-Hub."
     },
     "pluralForm": "nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);"
 }

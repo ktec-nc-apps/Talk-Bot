@@ -73,7 +73,7 @@ class CommandService {
 			case 'reset':
 			case 'clear':
 				$this->sessions->reset($token, $userId);
-				// Also drop AI-Hub's memory of this conversation, where it keeps one.
+				// Also drop what AI-Hub still remembers of it from Talk-Bot 2.2.3 and earlier.
 				$this->hub->forget($userId, $this->hub->conversationId($token, $userId));
 				return CommandResult::reply($l->t('Conversation reset. I have forgotten what we talked about.'));
 			case 'status':
@@ -104,7 +104,7 @@ class CommandService {
 			case 'undo':
 				$dropped = $this->sessions->dropLastExchange($token, $userId);
 				if ($dropped !== null) {
-					// Keep AI-Hub's memory in step with the edited history.
+					// As with ?reset: what an earlier version left at AI-Hub.
 					$this->hub->forget($userId, $this->hub->conversationId($token, $userId));
 				}
 				return CommandResult::reply($dropped === null
@@ -112,13 +112,11 @@ class CommandService {
 					: $l->t('Removed the last exchange.'));
 			case 'retry':
 			case 'again':
-				$question = $this->sessions->dropLastExchange($token, $userId);
-				if ($question === null) {
-					return CommandResult::reply($l->t('There is nothing to answer again yet.'));
-				}
-				// Keep AI-Hub's memory in step with the edited history before re-asking.
-				$this->hub->forget($userId, $this->hub->conversationId($token, $userId));
-				return CommandResult::prompt($question, true);
+				// The old exchange stays until a new answer is there to take its place.
+				$last = $this->sessions->lastExchange($token, $userId);
+				return $last === null
+					? CommandResult::reply($l->t('There is nothing to answer again yet.'))
+					: CommandResult::retry($last['question']);
 			case 'summary':
 			case 'tldr':
 				if ($this->sessions->countTurns($token, $userId) === 0) {

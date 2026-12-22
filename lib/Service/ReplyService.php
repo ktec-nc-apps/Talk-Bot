@@ -20,6 +20,9 @@ class ReplyService {
 
 	private const THINKING = '💭';
 
+	/** A long answer is posted in this many messages at most. */
+	private const MAX_PARTS = 10;
+
 	/** Languages we can name to the model when a fixed reply language is set. */
 	private const LANGUAGE_NAMES = [
 		'ar' => 'Arabic', 'cs' => 'Czech', 'da' => 'Danish', 'de' => 'German',
@@ -64,6 +67,7 @@ class ReplyService {
 
 		$command = $this->commands->handle($text, $token, $userId, $l);
 		$persist = true;
+		$retry = false;
 		if ($command !== null) {
 			if ($command->isReply()) {
 				$this->botApi->sendMessage($token, $command->reply, $messageId);
@@ -72,6 +76,7 @@ class ReplyService {
 			// A prompt macro (retry, summary, joke): let the model answer it.
 			$text = $command->prompt;
 			$persist = $command->persist;
+			$retry = $command->retry;
 		}
 
 		// AI-Hub is required: it holds the AI service, key and model for every app of
@@ -94,23 +99,16 @@ class ReplyService {
 		}
 		$reacted = $messageId > 0 && $this->botApi->addReaction($token, $messageId, self::THINKING);
 		try {
-			$history = $this->sessions->getHistory($token, $userId);
+			$mark = $this->sessions->mark($token, $userId);
+			$history = $retry
+				? $this->sessions->lastExchange($token, $userId)['before'] ?? []
+				: $this->sessions->getHistory($token, $userId);
 			// The directive rides along with this turn's message -- the strongest place
 			// to pin the reply language -- while the history keeps the original text.
 			// The scenario's context carries the same rule as a backstop.
 			$message = $this->withLanguageDirective($text, $lang);
 
-			// A turn that is not to be remembered (?summary, ?joke) is asked without a
-			// conversation token, so AI-Hub keeps nothing of it either; it then answers
-			// from the history handed over, which is Talk-Bot's own.
-			$conversation = $this->hub->conversationId($token, $userId);
-			$hubReply = $this->hub->answer(
-				$userId,
-				$history,
-				$message,
-				self::languageRule($lang),
-				$persist ? $conversation : '',
-			);
+			$hubReply = $this->hub->answer($userId, $history, $message, self::languageRule($lang));
 
 			if (($hubReply['state'] ?? '') === 'done') {
 				$clean = $this->stripToolCalls((string)($hubReply['text'] ?? ''));
@@ -119,22 +117,20 @@ class ReplyService {
 					$this->botApi->sendMessage($token, '⚠️ ' . $l->t('The model tried to use a tool it does not have. Please ask again.'), $messageId);
 					return;
 				}
-				$answer = $this->truncate($clean, $this->config->getMaxResponseLength());
-				if ($this->botApi->sendMessage($token, $answer, $messageId)) {
-					if ($persist) {
-						$this->sessions->appendTurn($token, $userId, $text, $clean);
+				// An answer nobody saw is not remembered.
+				if ($this->post($token, $clean, $messageId, $l) && $persist) {
+					if ($retry) {
+						$this->sessions->replaceAnswer($token, $userId, $text, $clean, $mark);
+					} else {
+						$this->sessions->appendTurn($token, $userId, $text, $clean, $mark);
 					}
-				} elseif ($persist) {
-					// Nobody saw this answer, but AI-Hub already remembered the turn: drop its
-					// memory, so the next turn is seeded again from Talk-Bot's history.
-					$this->hub->forget($userId, $conversation);
 				}
 				return;
 			}
 
-			// AI-Hub could not answer. Its own limits are the one case worth naming to
-			// the room; anything else gets a plain sentence, and what went wrong goes
-			// to the log, with every secret taken out (review T1, T12).
+			// AI-Hub could not answer. The room is told why in words of Talk-Bot's own where
+			// AI-Hub names one of a few reasons; anything else gets a plain sentence, and what
+			// went wrong goes to the log, with every secret taken out (review T1, T12).
 			if (($hubReply['error'] ?? '') === 'busy') {
 				$this->botApi->sendMessage($token, '⏳ ' . $l->t('Too many requests at once. Please wait a moment and ask again.'), $messageId);
 				return;
@@ -142,7 +138,7 @@ class ReplyService {
 			$this->logger->error('Talk-Bot: AI-Hub could not answer: ' . Redact::text((string)($hubReply['error'] ?? 'unknown')));
 			$this->botApi->sendMessage(
 				$token,
-				'⚠️ ' . $l->t('Something went wrong. An administrator can find the details in the Nextcloud log.'),
+				'⚠️ ' . $this->failureMessage((string)($hubReply['reason'] ?? ''), $l),
 				$messageId,
 			);
 		} catch (\Throwable $e) {
@@ -261,6 +257,18 @@ class ReplyService {
 		return $l->t('AI-Hub is installed but not set up yet. An administrator needs to open Administration settings → AI-Hub and choose the AI service, key and model.');
 	}
 
+	/** What the bot says for a reason AI-Hub gives with a failure ('' from AI-Hub 0.1.8 and earlier). */
+	private function failureMessage(string $reason, \OCP\IL10N $l): string {
+		return match ($reason) {
+			'sign-in' => $l->t('The AI service is not signed in, so it cannot answer. Ask an administrator to sign in again in Administration settings → AI-Hub.'),
+			'overloaded' => $l->t('The AI service is busy right now. Please try again in a few minutes.'),
+			'timeout' => $l->t('The AI service did not answer in time. Try again, or ask for less at a time.'),
+			'refusal' => $l->t('The AI declined to answer this question. Try putting it another way.'),
+			'cut-off' => $l->t('The answer was too long and could not be finished. Ask for less at a time.'),
+			default => $l->t('Something went wrong. An administrator can find the details in the Nextcloud log.'),
+		};
+	}
+
 	/** English name of a language code, or the code itself when unknown. */
 	private static function languageName(string $code): string {
 		return self::LANGUAGE_NAMES[strtolower(substr($code, 0, 2))] ?? $code;
@@ -321,12 +329,15 @@ class ReplyService {
 	 *
 	 * Models trained as coding agents sometimes reach for a tool even when none
 	 * is offered. Nothing executes it, but the raw block would otherwise be
-	 * posted into the conversation for everyone to read.
+	 * posted into the conversation for everyone to read. Inside a code block it is
+	 * an example the user asked for, and stays.
 	 */
 	private function stripToolCalls(string $text): string {
 		$kept = [];
+		$fence = '';
 		foreach (preg_split('/\R/', $text) ?: [] as $line) {
-			if (preg_match('#^\s*</?(antml:)?(function_calls|function_results|invoke|parameter)\b#i', $line)) {
+			$fence = self::fenceAfter($line, $fence);
+			if ($fence === '' && preg_match('#^\s*</?(antml:)?(function_calls|function_results|invoke|parameter)\b#i', $line)) {
 				continue;
 			}
 			$kept[] = $line;
@@ -334,10 +345,64 @@ class ReplyService {
 		return trim(implode("\n", $kept));
 	}
 
-	private function truncate(string $text, int $max): string {
-		if (mb_strlen($text) <= $max) {
-			return $text;
+	/**
+	 * The line that opened the code block the text is in after $line, or '' outside one.
+	 *
+	 * @param string $fence The same before $line.
+	 */
+	private static function fenceAfter(string $line, string $fence): string {
+		if (!preg_match('/^\s*(?:>\s*|[-*+]\s+|\d+[.)]\s+)*(`{3,}|~{3,})(.*)$/', $line, $m)) {
+			return $fence;
 		}
-		return mb_substr($text, 0, $max - 1) . '…';
+		if ($fence === '') {
+			return $m[1][0] === '`' && str_contains($m[2], '`') ? '' : trim($m[1] . $m[2]);
+		}
+		// closed by as many of the same sign, or more, with nothing after them
+		return trim($m[2]) === '' && str_starts_with($m[1], substr($fence, 0, strspn($fence, $fence[0]))) ? '' : $fence;
+	}
+
+	/** Post an answer, in several messages when it is long. @return bool whether any of it was posted */
+	private function post(string $token, string $text, int $replyTo, \OCP\IL10N $l): bool {
+		$parts = self::split($text, $this->config->getMaxResponseLength());
+		if (count($parts) > self::MAX_PARTS) {
+			$parts = array_slice($parts, 0, self::MAX_PARTS);
+			$parts[] = $l->t('(The answer reached the length limit and stops here. Ask to continue for the rest.)');
+		}
+		foreach ($parts as $i => $part) {
+			// only the first answers the message and notifies
+			if (!$this->botApi->sendMessage($token, $part, $i === 0 ? $replyTo : 0, $i > 0)) {
+				return $i > 0;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Cut $text into pieces of at most $max characters, between lines where it can. A code
+	 * block that is cut is closed in one piece and opened again in the next.
+	 *
+	 * @return list<string>
+	 */
+	public static function split(string $text, int $max): array {
+		if (mb_strlen($text) <= $max) {
+			return [$text];
+		}
+		$room = $max - 80; // for the fences added below
+		$lines = [];
+		foreach (preg_split('/\R/', $text) ?: [$text] as $line) {
+			array_push($lines, ...(mb_strlen($line) > $room ? mb_str_split($line, $room) : [$line]));
+		}
+		$parts = [];
+		$part = $opened = $fence = '';
+		foreach ($lines as $line) {
+			if ($part !== $opened && mb_strlen($part) + 1 + mb_strlen($line) > $room) {
+				$parts[] = $part . ($fence === '' ? '' : "\n" . substr($fence, 0, strspn($fence, $fence[0])));
+				$part = $opened = $fence === '' ? '' : mb_substr($fence, 0, 30);
+			}
+			$part .= ($part === '' ? '' : "\n") . $line;
+			$fence = self::fenceAfter($line, $fence);
+		}
+		$parts[] = $part;
+		return array_values(array_filter(array_map(static fn (string $p): string => trim($p, "\n"), $parts), static fn (string $p): bool => trim($p) !== ''));
 	}
 }

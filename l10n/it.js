@@ -92,6 +92,12 @@ OC.L10N.register(
     "_Remembered exchanges: %n_::_Remembered exchanges: %n_": [
         "Scambi ricordati: %n",
         "Scambi ricordati: %n"
-    ]
+    ],
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(La risposta ha raggiunto il limite di lunghezza e si interrompe qui. Chiedi di continuare per avere il resto.)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "La risposta era troppo lunga e non è stato possibile completarla. Chiedi meno cose alla volta.",
+    "The AI service is busy right now. Please try again in a few minutes.": "Il servizio di IA è occupato in questo momento. Riprova tra qualche minuto.",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "Il servizio di IA non ha risposto in tempo. Riprova o chiedi meno cose alla volta.",
+    "The AI declined to answer this question. Try putting it another way.": "L'IA ha rifiutato di rispondere a questa domanda. Prova a formularla in un altro modo.",
+    "The AI service is not signed in, so it cannot answer. Ask an administrator to sign in again in Administration settings → AI-Hub.": "Il servizio di IA non ha effettuato l'accesso e non può rispondere. Chiedi a un amministratore di accedere di nuovo in Impostazioni di amministrazione → AI-Hub."
 },
 "nplurals=2; plural=(n != 1);");

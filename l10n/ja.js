@@ -91,6 +91,12 @@ OC.L10N.register(
     "Anything else you write is answered by the model.": "それ以外のメッセージには、モデルが答えます。",
     "_Remembered exchanges: %n_::_Remembered exchanges: %n_": [
         "記憶しているやり取り: %n 件"
-    ]
+    ],
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "（回答が長さの上限に達したため、ここで切れています。続きが必要なときは「続けて」と送ってください。）",
+    "The answer was too long and could not be finished. Ask for less at a time.": "回答が長くなりすぎて、最後まで作れませんでした。一度に頼む量を減らしてください。",
+    "The AI service is busy right now. Please try again in a few minutes.": "AI サービスが混み合っています。数分待ってから、もう一度お試しください。",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "AI サービスから時間内に回答がありませんでした。もう一度試すか、一度に頼む量を減らしてください。",
+    "The AI declined to answer this question. Try putting it another way.": "AI がこの質問への回答を控えました。聞き方を変えてお試しください。",
+    "The AI service is not signed in, so it cannot answer. Ask an administrator to sign in again in Administration settings → AI-Hub.": "AI サービスにサインインしていないため、答えられません。管理者に、「管理者設定 → AI-Hub」でサインインし直すよう依頼してください。"
 },
 "nplurals=1; plural=0;");

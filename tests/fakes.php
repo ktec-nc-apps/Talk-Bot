@@ -10,6 +10,8 @@ namespace OCA\AIHub\Service {
 	class HubService {
 		public array $asked = [];
 		public array $forgotten = [];
+		/** What to answer, one after another: words, a whole result, or a closure making one. */
+		public array $replies = [];
 		public function status(?string $app = null): array {
 			return ['ready' => true, 'reason' => '', 'provider' => 'test', 'mode' => 'api', 'model' => 'm', 'search' => false];
 		}
@@ -20,7 +22,9 @@ namespace OCA\AIHub\Service {
 		}
 		public function askNow(string $userId, string $app, string $scenario, array $messages, array $options = []): array {
 			$this->asked[] = ['user' => $userId, 'messages' => $messages, 'options' => $options];
-			return ['state' => 'done', 'text' => 'the answer'];
+			$reply = $this->replies === [] ? 'the answer' : array_shift($this->replies);
+			$reply = $reply instanceof \Closure ? $reply() : $reply;
+			return is_array($reply) ? $reply : ['state' => 'done', 'text' => $reply];
 		}
 		public function forgetConversation(string $userId, string $app, string $conversationId): void {
 			$this->forgotten[] = [$userId, $conversationId];
@@ -71,7 +75,10 @@ namespace {
 			public function getHistory(string $token, string $userId): array {
 				return $this->history;
 			}
-			public function appendTurn(string $token, string $userId, string $question, string $answer): void {
+			public function mark(string $token, string $userId): string {
+				return 'row';
+			}
+			public function appendTurn(string $token, string $userId, string $question, string $answer, ?string $mark = null): void {
 				$this->history[] = ['role' => 'user', 'text' => $question];
 				$this->history[] = ['role' => 'assistant', 'text' => $answer];
 			}
@@ -203,6 +210,67 @@ namespace {
 			'db' => onceDb($rows),
 			'timeFactory' => stub(OCP\AppFramework\Utility\ITimeFactory::class, ['getTime' => static fn () => 1_800_000_000]),
 			'logger' => logger(),
+		]);
+	}
+
+	/** A database holding one conversation's history row, as SessionService reads and writes it. */
+	function db(array &$row): object {
+		$qb = null;
+		$make = function () use (&$row, &$qb): object {
+			$state = ['op' => 'select', 'set' => []];
+			$self = null;
+			$chain = function (string $op = '') use (&$self, &$state) {
+				return function (...$a) use (&$self, &$state, $op) {
+					if ($op !== '') {
+						$state['op'] = $op;
+					}
+					return $self;
+				};
+			};
+			$self = stub(OCP\DB\QueryBuilder\IQueryBuilder::class, [
+				'select' => $chain('select'), 'from' => $chain(), 'where' => $chain(), 'andWhere' => $chain(),
+				'setMaxResults' => $chain(), 'update' => $chain('update'), 'insert' => $chain('insert'), 'delete' => $chain('delete'),
+				'set' => function ($k, $v) use (&$self, &$state) { $state['set'][$k] = $v; return $self; },
+				'values' => function (array $v) use (&$self, &$state) { $state['set'] = $v; return $self; },
+				'expr' => static fn () => stub(OCP\DB\QueryBuilder\IExpressionBuilder::class, [
+					'eq' => static fn (...$a) => '1=1', 'lt' => static fn (...$a) => '1=1',
+				]),
+				'createNamedParameter' => static fn ($v, $t = null, $p = null) => $v,
+				'executeQuery' => function ($c = null) use (&$row) {
+					$rows = $row === [] ? [] : [$row];
+					return stub(OCP\DB\IResult::class, ['fetch' => function ($m = null) use (&$rows) { return array_shift($rows) ?? false; }]);
+				},
+				'executeStatement' => function ($c = null) use (&$row, &$state) {
+					if ($state['op'] === 'update') {
+						if ($row === []) {
+							return 0;
+						}
+						$row['history'] = $state['set']['history'];
+						return 1;
+					}
+					if ($state['op'] === 'insert') {
+						$row = ['history' => $state['set']['history']];
+					}
+					if ($state['op'] === 'delete') {
+						$row = [];
+					}
+					return 1;
+				},
+			]);
+			return $self;
+		};
+		return stub(OCP\IDBConnection::class, ['getQueryBuilder' => $make]);
+	}
+
+	/** The real SessionService over that row; $cache null: a server without a shared cache. */
+	function sessionService(array &$row, ?object $cache): OCA\TalkBot\Service\SessionService {
+		$factory = $cache === null ? cacheFactory(nullCache(), false) : cacheFactory($cache);
+		server([OCP\ICacheFactory::class => $factory]);
+		return build(OCA\TalkBot\Service\SessionService::class, [
+			'db' => db($row),
+			'timeFactory' => stub(OCP\AppFramework\Utility\ITimeFactory::class, ['getTime' => static fn () => 1]),
+			'config' => config(),
+			'cacheFactory' => $factory,
 		]);
 	}
 

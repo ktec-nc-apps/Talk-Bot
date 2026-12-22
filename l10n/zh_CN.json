@@ -90,7 +90,13 @@
         "Anything else you write is answered by the model.": "你写的其他任何内容都由模型回答。",
         "_Remembered exchanges: %n_::_Remembered exchanges: %n_": [
             "记住的对话轮数：%n"
-        ]
+        ],
+        "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "（回答已达到长度上限，到此中断。如需其余内容，请要求继续。）",
+        "The answer was too long and could not be finished. Ask for less at a time.": "回答过长，未能完成。请减少一次要求的内容。",
+        "The AI service is busy right now. Please try again in a few minutes.": "AI 服务目前繁忙，请过几分钟再试。",
+        "The AI service did not answer in time. Try again, or ask for less at a time.": "AI 服务未能及时回答。请重试，或减少一次要求的内容。",
+        "The AI declined to answer this question. Try putting it another way.": "AI 拒绝回答这个问题。请换一种方式提问。",
+        "The AI service is not signed in, so it cannot answer. Ask an administrator to sign in again in Administration settings → AI-Hub.": "AI 服务未登录，无法回答。请让管理员在“管理设置 → AI-Hub”中重新登录。"
     },
     "pluralForm": "nplurals=1; plural=0;"
 }

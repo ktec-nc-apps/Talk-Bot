@@ -22,6 +22,7 @@ final class CommandResult {
 		public readonly ?string $reply,
 		public readonly ?string $prompt,
 		public readonly bool $persist,
+		public readonly bool $retry = false,
 	) {
 	}
 
@@ -34,10 +35,15 @@ final class CommandResult {
 	 * Send this prompt to the model as if the user had written it.
 	 *
 	 * @param bool $persist Whether the resulting exchange is kept in the history.
-	 *                      A retry keeps it; a one-off like a summary does not.
+	 *                      A one-off like a summary is not.
 	 */
 	public static function prompt(string $text, bool $persist): self {
 		return new self(null, $text, $persist);
+	}
+
+	/** Ask the question of the last exchange again; a new answer takes the old one's place. */
+	public static function retry(string $question): self {
+		return new self(null, $question, true, true);
 	}
 
 	public function isReply(): bool {

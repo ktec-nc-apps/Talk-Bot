@@ -11,6 +11,27 @@
  */
 declare(strict_types=1);
 
+// sys_temp_dir can only be set on the command line, so the test runs itself again with it.
+if (getenv('TB_TMP') === false) {
+	$tmp = (getenv('TMPDIR') ?: '/tmp') . '/talkbot_test_' . getmypid();
+	@mkdir($tmp, 0700, true);
+	putenv('TB_TMP=' . $tmp);
+	passthru(escapeshellarg(PHP_BINARY) . ' -d sys_temp_dir=' . escapeshellarg($tmp) . ' ' . escapeshellarg($_SERVER['SCRIPT_FILENAME']), $code);
+	foreach (glob($tmp . '/{,.}*', GLOB_BRACE) ?: [] as $f) {
+		if (is_file($f)) {
+			@unlink($f);
+		}
+	}
+	@rmdir($tmp);
+	exit($code);
+}
+$tmp = getenv('TB_TMP');
+if (sys_get_temp_dir() !== $tmp) {
+	fwrite(STDERR, "the test's own temporary folder could not be set\n");
+	exit(2);
+}
+define('TB_TMP', $tmp);
+
 $nc = getenv('NC_ROOT') ?: '/var/www/nextcloud';
 require $nc . '/3rdparty/autoload.php';
 require $nc . '/lib/composer/autoload.php';

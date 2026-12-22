@@ -94,6 +94,12 @@ OC.L10N.register(
         "Zapamatované výměny zpráv: %n",
         "Zapamatované výměny zpráv: %n",
         "Zapamatované výměny zpráv: %n"
-    ]
+    ],
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(Odpověď dosáhla limitu délky a zde končí. Chcete-li zbytek, požádejte o pokračování.)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "Odpověď byla příliš dlouhá a nepodařilo se ji dokončit. Žádejte méně věcí najednou.",
+    "The AI service is busy right now. Please try again in a few minutes.": "Služba AI je právě přetížená. Zkuste to znovu za několik minut.",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "Služba AI neodpověděla včas. Zkuste to znovu, nebo žádejte méně věcí najednou.",
+    "The AI declined to answer this question. Try putting it another way.": "AI odmítla na tuto otázku odpovědět. Zkuste ji položit jinak.",
+    "The AI service is not signed in, so it cannot answer. Ask an administrator to sign in again in Administration settings → AI-Hub.": "Služba AI není přihlášená, a proto nemůže odpovědět. Požádejte správce, aby se znovu přihlásil v Nastavení správy → AI-Hub."
 },
 "nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;");

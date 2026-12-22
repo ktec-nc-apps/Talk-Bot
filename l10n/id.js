@@ -91,6 +91,12 @@ OC.L10N.register(
     "Anything else you write is answered by the model.": "Apa pun yang Anda tulis selain itu akan dijawab oleh model.",
     "_Remembered exchanges: %n_::_Remembered exchanges: %n_": [
         "Tanya-jawab yang diingat: %n"
-    ]
+    ],
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(Jawaban mencapai batas panjang dan berhenti di sini. Minta untuk melanjutkan jika ingin sisanya.)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "Jawabannya terlalu panjang dan tidak dapat diselesaikan. Minta lebih sedikit dalam sekali tanya.",
+    "The AI service is busy right now. Please try again in a few minutes.": "Layanan AI sedang sibuk. Silakan coba lagi beberapa menit lagi.",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "Layanan AI tidak menjawab tepat waktu. Coba lagi, atau minta lebih sedikit dalam sekali tanya.",
+    "The AI declined to answer this question. Try putting it another way.": "AI menolak menjawab pertanyaan ini. Coba sampaikan dengan cara lain.",
+    "The AI service is not signed in, so it cannot answer. Ask an administrator to sign in again in Administration settings → AI-Hub.": "Layanan AI belum masuk sehingga tidak bisa menjawab. Minta administrator masuk lagi di Pengaturan administrasi → AI-Hub."
 },
 "nplurals=1; plural=0;");

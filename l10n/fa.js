@@ -92,6 +92,12 @@ OC.L10N.register(
     "_Remembered exchanges: %n_::_Remembered exchanges: %n_": [
         "پرسش و پاسخ‌های به‌خاطرسپرده‌شده: %n",
         "پرسش و پاسخ‌های به‌خاطرسپرده‌شده: %n"
-    ]
+    ],
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(پاسخ به حد مجاز طول رسید و همین‌جا متوقف شد. برای بقیهٔ آن، بخواهید ادامه دهد.)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "پاسخ بیش از حد طولانی بود و کامل نشد. هر بار مقدار کمتری بخواهید.",
+    "The AI service is busy right now. Please try again in a few minutes.": "سرویس هوش مصنوعی اکنون شلوغ است. لطفاً چند دقیقهٔ دیگر دوباره امتحان کنید.",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "سرویس هوش مصنوعی به‌موقع پاسخ نداد. دوباره امتحان کنید یا هر بار مقدار کمتری بخواهید.",
+    "The AI declined to answer this question. Try putting it another way.": "هوش مصنوعی از پاسخ به این پرسش خودداری کرد. آن را به شکل دیگری بپرسید.",
+    "The AI service is not signed in, so it cannot answer. Ask an administrator to sign in again in Administration settings → AI-Hub.": "سرویس هوش مصنوعی وارد نشده و نمی‌تواند پاسخ دهد. از مدیر بخواهید در تنظیمات مدیریت ← AI-Hub دوباره وارد شود."
 },
 "nplurals=2; plural=(n > 1);");

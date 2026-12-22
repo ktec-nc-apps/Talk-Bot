@@ -91,7 +91,13 @@
         "_Remembered exchanges: %n_::_Remembered exchanges: %n_": [
             "Trocas de mensagens memorizadas: %n",
             "Trocas de mensagens memorizadas: %n"
-        ]
+        ],
+        "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(A resposta atingiu o limite de tamanho e termina aqui. Peça para continuar se quiser o resto.)",
+        "The answer was too long and could not be finished. Ask for less at a time.": "A resposta era demasiado longa e não pôde ser concluída. Peça menos coisas de cada vez.",
+        "The AI service is busy right now. Please try again in a few minutes.": "O serviço de IA está ocupado neste momento. Tente novamente dentro de alguns minutos.",
+        "The AI service did not answer in time. Try again, or ask for less at a time.": "O serviço de IA não respondeu a tempo. Tente novamente ou peça menos coisas de cada vez.",
+        "The AI declined to answer this question. Try putting it another way.": "A IA recusou responder a esta pergunta. Tente formulá-la de outra maneira.",
+        "The AI service is not signed in, so it cannot answer. Ask an administrator to sign in again in Administration settings → AI-Hub.": "O serviço de IA não tem sessão iniciada e não pode responder. Peça a um administrador para iniciar sessão novamente em Definições de administração → AI-Hub."
     },
     "pluralForm": "nplurals=2; plural=(n > 1);"
 }

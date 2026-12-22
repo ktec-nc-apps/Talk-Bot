@@ -132,17 +132,15 @@ class HubClient {
 	 * request. Talk-Bot already answers off the request path (AsyncService), so a
 	 * synchronous call here holds only the worker that was going to answer anyway.
 	 *
-	 * The history is handed over as the conversation, and a stable conversation
-	 * token lets AI-Hub keep its own memory and, for the command line, resume its
-	 * session. Talk-Bot still keeps its own memory as well, so its commands work
-	 * the same on either path.
+	 * The history handed over is all AI-Hub knows of the conversation: it is asked to
+	 * remember nothing itself. With a memory on each side, two messages sent one after the
+	 * other, ?undo or ?reset could leave the two telling different stories.
 	 *
 	 * @param list<array{role: string, text: string}> $history Oldest first, excluding $message.
-	 * @param string $conversation '' to have AI-Hub remember nothing of this turn (the history is then all it knows).
-	 * @return array{state: string, text?: string, answer?: mixed, tools?: list<string>, error?: string}
+	 * @return array{state: string, text?: string, answer?: mixed, tools?: list<string>, error?: string, reason?: string}
 	 *         state 'error' with error 'absent' when AI-Hub went away between the check and the call.
 	 */
-	public function answer(string $userId, array $history, string $message, string $context, string $conversation): array {
+	public function answer(string $userId, array $history, string $message, string $context): array {
 		$hub = $this->hub($userId);
 		if ($hub === null) {
 			return ['state' => 'error', 'error' => 'absent'];
@@ -151,20 +149,15 @@ class HubClient {
 		$this->registerScenario($userId);
 		$messages = $history;
 		$messages[] = ['role' => 'user', 'text' => $message];
-		$options = [
+		return $hub->askNow($userId, Application::APP_ID, self::SCENARIO, $messages, [
 			'context' => $context,
 			'search' => false,
-		];
-		if ($conversation !== '') {
-			$options['conversation'] = $conversation;
-		}
-		return $hub->askNow($userId, Application::APP_ID, self::SCENARIO, $messages, $options);
+		]);
 	}
 
 	/**
-	 * Drop AI-Hub's memory of a conversation, so Talk-Bot's own history stays the
-	 * source of truth after ?reset, ?undo or ?retry edited it. The next turn then
-	 * re-seeds AI-Hub from the history Talk-Bot hands over.
+	 * Drop AI-Hub's memory of a conversation: Talk-Bot 2.2.3 and earlier had it keep one,
+	 * which stays there for some hours after an update.
 	 */
 	public function forget(string $userId, string $conversation): void {
 		$hub = $this->hubForCleanup();
