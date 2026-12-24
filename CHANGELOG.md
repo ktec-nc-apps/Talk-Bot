@@ -2,6 +2,16 @@
 
 All notable changes to Talk-Bot.
 
+## 2.2.5 — 2026-12-25
+
+Two fixes for long answers.
+（長い回答についての不具合を 2 つ直しました。）
+
+- When a long answer stops at the limit and you ask to continue, the bot goes on from there. It took the part that was never posted for told.
+  （長い回答が上限で止まった後に「続けて」と頼むと、その続きから答えます。これまでは、投稿されなかった部分も伝えたものとして扱っていました。）
+- In a thread, every message of a long answer stays in the thread. From the second one on, they went to the conversation itself.
+  （スレッドの中では、長い回答の 2 通目以降も同じスレッドに投稿します。これまでは、会話の本体に出ていました。）
+
 ## 2.2.4 — 2026-12-23
 
 Fixes from a second review of the app. AI-Hub 0.1.9 is recommended with it; earlier versions of AI-Hub still work.
