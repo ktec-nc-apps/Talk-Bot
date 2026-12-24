@@ -34,7 +34,7 @@ class BotApiService {
 	) {
 	}
 
-	public function sendMessage(string $token, string $message, int $replyTo = 0, bool $silent = false): bool {
+	public function sendMessage(string $token, string $message, int $replyTo = 0, bool $silent = false, int $threadId = 0): bool {
 		// Talk's API is JSON; a single invalid byte from a command line tool would
 		// otherwise make json_encode throw and drop the whole reply. Scrub first so
 		// the signature and the body agree on the exact bytes that get sent.
@@ -45,6 +45,9 @@ class BotApiService {
 		}
 		if ($silent) {
 			$body['silent'] = true;
+		}
+		if ($threadId > 0) {
+			$body['threadId'] = $threadId;
 		}
 		return $this->call('POST', $token . '/message', $message, $body);
 	}

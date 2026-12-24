@@ -59,6 +59,16 @@ attempt('long answers', function () use ($post) {
 	check('exactly at the limit: one message', count($post(str_repeat('z', 3500))->sent) === 1);
 });
 
+attempt('threads', function () {
+	foreach ([0, 42] as $thread) {
+		$aihub = new OCA\AIHub\Service\HubService();
+		$aihub->replies = [implode("\n", array_fill(0, 100, str_repeat('y', 90)))];
+		$bot = botApi();
+		replyService(['hub' => hubClient(['*']), 'aihub' => $aihub, 'botApi' => $bot, 'thread' => $thread])->process('tok', 'alice', 7, 'hello');
+		check($thread === 0 ? 'in the conversation itself: the first message answers, the rest follow it silently' : 'asked in a thread: the whole answer stays in it', $bot->placed === [[7, false, 0], [0, true, $thread], [0, true, $thread]], json_encode($bot->placed));
+	}
+});
+
 attempt('failures', function () use ($post) {
 	foreach (['sign-in' => 'sign in again', 'overloaded' => 'busy', 'timeout' => 'in time', 'refusal' => 'declined', 'cut-off' => 'too long'] as $reason => $words) {
 		$sent = $post(['state' => 'error', 'error' => 'SECRET detail', 'reason' => $reason])->sent;

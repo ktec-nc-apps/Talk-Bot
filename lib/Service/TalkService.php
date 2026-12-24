@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\TalkBot\Service;
 
 use OCA\TalkBot\AppInfo\Application;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Server;
 use Psr\Log\LoggerInterface;
@@ -136,6 +137,33 @@ class TalkService {
 		} catch (\Throwable $e) {
 			$this->logger->warning('Talk-Bot: could not read the conversation from Talk: ' . $e->getMessage());
 			return false;
+		}
+	}
+
+	/**
+	 * The thread the message $messageId was written in, or 0 when it is in none. Talk does not
+	 * tell a bot; a message without a thread's id goes to the conversation itself.
+	 */
+	public function threadOf(string $token, int $messageId): int {
+		if ($messageId <= 0 || !class_exists('OCA\Talk\Model\ThreadMapper')) {
+			return 0; // threads came with Talk 22
+		}
+		try {
+			$q = $this->db->getQueryBuilder();
+			$q->select('topmost_parent_id')->from('comments')
+				->where($q->expr()->eq('id', $q->createNamedParameter($messageId, IQueryBuilder::PARAM_INT)));
+			// a thread has the id of the message it began with
+			$first = (int)$q->executeQuery()->fetchOne() ?: $messageId;
+
+			$q = $this->db->getQueryBuilder();
+			$q->select('t.id')->from('talk_threads', 't')
+				->innerJoin('t', 'talk_rooms', 'r', $q->expr()->eq('t.room_id', 'r.id'))
+				->where($q->expr()->eq('t.id', $q->createNamedParameter($first, IQueryBuilder::PARAM_INT)))
+				->andWhere($q->expr()->eq('r.token', $q->createNamedParameter($token)));
+			return (int)$q->executeQuery()->fetchOne();
+		} catch (\Throwable $e) {
+			$this->logger->warning('Talk-Bot: could not read the thread from Talk: ' . $e->getMessage());
+			return 0;
 		}
 	}
 }

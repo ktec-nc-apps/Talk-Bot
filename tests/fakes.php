@@ -51,13 +51,16 @@ namespace {
 	function botApi(bool|int $deliver = true): BotApiService {
 		return new class($deliver) extends BotApiService {
 			public array $sent = [];
+			/** @var list<array{0: int, 1: bool, 2: int}> [reply to, silent, thread] of each message */
+			public array $placed = [];
 			public function __construct(private bool|int $deliver) {
 			}
-			public function sendMessage(string $token, string $message, int $replyTo = 0, bool $silent = false): bool {
+			public function sendMessage(string $token, string $message, int $replyTo = 0, bool $silent = false, int $threadId = 0): bool {
 				if (is_int($this->deliver) && count($this->sent) >= $this->deliver) {
 					return false;
 				}
 				$this->sent[] = $message;
+				$this->placed[] = [$replyTo, $silent, $threadId];
 				return $this->deliver !== false;
 			}
 			public function addReaction(string $token, int $messageId, string $reaction): bool {
@@ -305,6 +308,13 @@ namespace {
 			'logger' => logger(),
 			'cacheFactory' => $factory,
 			'once' => onceGuard($factory, $parts['onceRows']),
+			'talk' => new class($parts['thread'] ?? 0) extends OCA\TalkBot\Service\TalkService {
+				public function __construct(private int $thread) {
+				}
+				public function threadOf(string $token, int $messageId): int {
+					return $this->thread;
+				}
+			},
 		]);
 	}
 }

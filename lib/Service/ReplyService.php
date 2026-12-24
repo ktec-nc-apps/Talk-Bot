@@ -44,6 +44,7 @@ class ReplyService {
 		private LoggerInterface $logger,
 		private ICacheFactory $cacheFactory,
 		private OnceGuard $once,
+		private TalkService $talk,
 	) {
 	}
 
@@ -371,9 +372,11 @@ class ReplyService {
 			$parts = array_slice($parts, 0, self::MAX_PARTS);
 			$parts[] = $l->t('(The answer reached the length limit and stops here. Ask to continue for the rest.)');
 		}
+		// The first answers the message, which puts it into the same thread; the rest have to be told.
+		$thread = count($parts) > 1 ? $this->talk->threadOf($token, $replyTo) : 0;
 		foreach ($parts as $i => $part) {
 			// only the first answers the message and notifies
-			if (!$this->botApi->sendMessage($token, $part, $i === 0 ? $replyTo : 0, $i > 0)) {
+			if (!$this->botApi->sendMessage($token, $part, $i === 0 ? $replyTo : 0, $i > 0, $i > 0 ? $thread : 0)) {
 				return implode("\n", array_slice($parts, 0, $i));
 			}
 		}
