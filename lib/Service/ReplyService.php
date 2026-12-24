@@ -117,12 +117,14 @@ class ReplyService {
 					$this->botApi->sendMessage($token, '⚠️ ' . $l->t('The model tried to use a tool it does not have. Please ask again.'), $messageId);
 					return;
 				}
-				// An answer nobody saw is not remembered.
-				if ($this->post($token, $clean, $messageId, $l) && $persist) {
+				// What nobody saw is not remembered: asked to go on, the model would otherwise
+				// take the part that was not posted for told.
+				$seen = $this->post($token, $clean, $messageId, $l);
+				if ($seen !== '' && $persist) {
 					if ($retry) {
-						$this->sessions->replaceAnswer($token, $userId, $text, $clean, $mark);
+						$this->sessions->replaceAnswer($token, $userId, $text, $seen, $mark);
 					} else {
-						$this->sessions->appendTurn($token, $userId, $text, $clean, $mark);
+						$this->sessions->appendTurn($token, $userId, $text, $seen, $mark);
 					}
 				}
 				return;
@@ -361,20 +363,21 @@ class ReplyService {
 		return trim($m[2]) === '' && str_starts_with($m[1], substr($fence, 0, strspn($fence, $fence[0]))) ? '' : $fence;
 	}
 
-	/** Post an answer, in several messages when it is long. @return bool whether any of it was posted */
-	private function post(string $token, string $text, int $replyTo, \OCP\IL10N $l): bool {
+	/** Post an answer, in several messages when it is long. @return string what was posted of it, '' when nothing was */
+	private function post(string $token, string $text, int $replyTo, \OCP\IL10N $l): string {
 		$parts = self::split($text, $this->config->getMaxResponseLength());
-		if (count($parts) > self::MAX_PARTS) {
+		$whole = count($parts) <= self::MAX_PARTS;
+		if (!$whole) {
 			$parts = array_slice($parts, 0, self::MAX_PARTS);
 			$parts[] = $l->t('(The answer reached the length limit and stops here. Ask to continue for the rest.)');
 		}
 		foreach ($parts as $i => $part) {
 			// only the first answers the message and notifies
 			if (!$this->botApi->sendMessage($token, $part, $i === 0 ? $replyTo : 0, $i > 0)) {
-				return $i > 0;
+				return implode("\n", array_slice($parts, 0, $i));
 			}
 		}
-		return true;
+		return $whole ? $text : implode("\n", $parts);
 	}
 
 	/**

@@ -9,10 +9,10 @@ require __DIR__ . '/fakes.php';
 
 use OCA\TalkBot\Service\ReplyService;
 
-$post = static function (string|array $reply, array $cfg = [], string $say = 'hello'): object {
+$post = static function (string|array $reply, array $cfg = [], string $say = 'hello', bool|int $deliver = true): object {
 	$aihub = new OCA\AIHub\Service\HubService();
 	$aihub->replies = [$reply];
-	$bot = botApi();
+	$bot = botApi($deliver);
 	$sessions = sessions();
 	replyService(['hub' => hubClient(['*']), 'aihub' => $aihub, 'botApi' => $bot, 'sessions' => $sessions, 'config' => config($cfg)])->process('tok', 'alice', 7, $say);
 	return (object)['sent' => $bot->sent, 'history' => $sessions->history];
@@ -51,6 +51,11 @@ attempt('long answers', function () use ($post) {
 	check('...with every line of it', preg_match_all('/^echo \d+;/m', $got) === 100);
 	$r = $post(implode("\n", array_fill(0, 200, str_repeat('y', 90))), ['max_response_length' => 500]);
 	check('a flood is stopped, and says so', count($r->sent) === 11 && str_contains($r->sent[10], 'stops here'), (string)count($r->sent));
+	$told = $r->history[1]['text'] ?? '';
+	check('...and only what was posted is remembered, so that "go on" goes on from there', $told === implode("\n", $r->sent), mb_strlen($told) . ' characters remembered, ' . mb_strlen(implode("\n", $r->sent)) . ' posted');
+	$r = $post($long, [], 'hello', 2);
+	check('Talk stops taking it after the second message: only those two are remembered', count($r->sent) === 2 && ($r->history[1]['text'] ?? '') === implode("\n", $r->sent), count($r->sent) . ' posted, ' . mb_strlen($r->history[1]['text'] ?? '') . ' characters remembered');
+	check('...and nothing when Talk takes none of it', $post($long, [], 'hello', 0)->history === []);
 	check('exactly at the limit: one message', count($post(str_repeat('z', 3500))->sent) === 1);
 });
 

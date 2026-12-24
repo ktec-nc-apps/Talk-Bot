@@ -47,14 +47,18 @@ namespace {
 	use OCA\TalkBot\Service\SessionService;
 
 	/** BotApiService that records instead of posting; $deliver = false makes every post fail. */
-	function botApi(bool $deliver = true): BotApiService {
+	/** @param bool|int $deliver whether Talk takes the messages, or how many of them it takes before it fails */
+	function botApi(bool|int $deliver = true): BotApiService {
 		return new class($deliver) extends BotApiService {
 			public array $sent = [];
-			public function __construct(private bool $deliver) {
+			public function __construct(private bool|int $deliver) {
 			}
 			public function sendMessage(string $token, string $message, int $replyTo = 0, bool $silent = false): bool {
+				if (is_int($this->deliver) && count($this->sent) >= $this->deliver) {
+					return false;
+				}
 				$this->sent[] = $message;
-				return $this->deliver;
+				return $this->deliver !== false;
 			}
 			public function addReaction(string $token, int $messageId, string $reaction): bool {
 				return true;
