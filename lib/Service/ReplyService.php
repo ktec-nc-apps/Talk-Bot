@@ -338,7 +338,7 @@ class ReplyService {
 	private function stripToolCalls(string $text): string {
 		$kept = [];
 		$fence = '';
-		foreach (preg_split('/\R/', $text) ?: [] as $line) {
+		foreach (preg_split('/\r\n|\r|\n/', $text) ?: [] as $line) {
 			$fence = self::fenceAfter($line, $fence);
 			if ($fence === '' && preg_match('#^\s*</?(antml:)?(function_calls|function_results|invoke|parameter)\b#i', $line)) {
 				continue;
@@ -395,7 +395,7 @@ class ReplyService {
 		}
 		$room = $max - 80; // for the fences added below
 		$lines = [];
-		foreach (preg_split('/\R/', $text) ?: [$text] as $line) {
+		foreach (preg_split('/\r\n|\r|\n/', $text) ?: [$text] as $line) {
 			array_push($lines, ...(mb_strlen($line) > $room ? mb_str_split($line, $room) : [$line]));
 		}
 		$parts = [];

@@ -4,9 +4,11 @@ All notable changes to Talk-Bot.
 
 ## 2.2.5 — 2026-12-25
 
-Two fixes for long answers.
-（長い回答についての不具合を 2 つ直しました。）
+Three fixes. **Please update if you use the bot in Japanese or Chinese.**
+（不具合を 3 つ直しました。**日本語や中国語でお使いの場合は、更新をおすすめします。**）
 
+- Answers with certain characters, among them the kanji 内, 共, 全, 先 and 入, arrive whole and are remembered. They were posted with broken characters and line breaks in the middle, and the bot had forgotten them at the next question.
+  （「内」「共」「全」「先」「入」などの漢字を含む回答が、正しく投稿され、記憶にも残るようになりました。これまでは、文字が壊れて途中で改行され、次の質問のときには、そのやり取りを忘れていました。）
 - When a long answer stops at the limit and you ask to continue, the bot goes on from there. It took the part that was never posted for told.
   （長い回答が上限で止まった後に「続けて」と頼むと、その続きから答えます。これまでは、投稿されなかった部分も伝えたものとして扱っていました。）
 - In a thread, every message of a long answer stays in the thread. From the second one on, they went to the conversation itself.

@@ -59,6 +59,17 @@ attempt('long answers', function () use ($post) {
 	check('exactly at the limit: one message', count($post(str_repeat('z', 3500))->sent) === 1);
 });
 
+attempt('Japanese', function () use ($post) {
+	// 内 共 全 先 入 公 have the byte 0x85 in them, which \R takes for a line break when a pattern has no "u"
+	$text = "社内で共有する全員の予定は、先に入力してください。\r\n公開は明日です。\n終わり";
+	$r = $post($text);
+	check('every character arrives whole', $r->sent === [str_replace("\r\n", "\n", $text)], json_encode($r->sent, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
+	check('...and the exchange can be stored', json_encode($r->history) !== false && ($r->history[1]['text'] ?? '') === str_replace("\r\n", "\n", $text), json_last_error_msg());
+	$long = implode("\n", array_map(static fn ($i) => "$i 内容を共有し、先に全部入れて公開 " . str_repeat('光', 90), range(1, 100)));
+	$sent = $post($long)->sent;
+	check('...also in a long answer', count($sent) > 1 && implode("\n", $sent) === $long, count($sent) . ' messages');
+});
+
 attempt('threads', function () {
 	foreach ([0, 42] as $thread) {
 		$aihub = new OCA\AIHub\Service\HubService();
